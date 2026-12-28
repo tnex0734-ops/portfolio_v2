@@ -190,17 +190,17 @@ export function AchievementsSection() {
         </div>
 
         {/* Top Header Bar */}
-        <div className="relative z-10 w-full max-w-6xl mx-auto flex items-end justify-between gap-4 mb-3 sm:mb-5 pb-3 border-b-2 border-[var(--ink)]">
-          <div>
+        <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-wrap items-center sm:items-end justify-between gap-2 sm:gap-4 mb-3 sm:mb-5 pb-3 border-b-2 border-[var(--ink)]">
+          <div className="min-w-0">
             {/* The single clean heading: "Achievement" (Eyebrow label removed) */}
-            <h2 className="display-font text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[var(--ink)] leading-[0.9]">
+            <h2 className="display-font text-[clamp(1.45rem,7vw,1.8rem)] sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[var(--ink)] leading-[0.95]">
               Achievement
             </h2>
           </div>
 
           {/* Navigation Controls & Progress Pill */}
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-black uppercase tracking-widest text-[var(--ink)] bg-[#fff0f0] border-2 border-[var(--ink)] px-3 py-1 rounded-full shadow-[2px_2px_0_#220608]">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <span className="font-mono text-[9px] sm:text-xs font-black uppercase tracking-widest text-[var(--ink)] bg-[#fff0f0] border-2 border-[var(--ink)] px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[2px_2px_0_#220608]">
               0{activeCardIndex + 1} / 0{achievements.length}
             </span>
 
@@ -210,7 +210,7 @@ export function AchievementsSection() {
                 type="button"
                 onClick={() => scrollToCard(Math.max(0, activeCardIndex - 1))}
                 disabled={activeCardIndex === 0}
-                className="grid h-9 w-9 place-items-center rounded-full border-2 border-[var(--ink)] bg-white text-[var(--ink)] shadow-[2px_2px_0_#220608] hover:bg-[#e52424] hover:text-white hover:border-[#e52424] disabled:opacity-30 disabled:pointer-events-none transition-all active:translate-x-0.5 active:translate-y-0.5"
+                className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border-2 border-[var(--ink)] bg-white text-[var(--ink)] shadow-[2px_2px_0_#220608] hover:bg-[#e52424] hover:text-white hover:border-[#e52424] disabled:opacity-30 disabled:pointer-events-none transition-all active:translate-x-0.5 active:translate-y-0.5"
                 aria-label="Previous achievement"
               >
                 <ChevronLeft size={18} />
