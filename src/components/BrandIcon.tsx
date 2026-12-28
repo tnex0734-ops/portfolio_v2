@@ -57,7 +57,7 @@ const iconMap: Record<
   Codex: { kind: "custom", path: customPaths.Codex },
   Antigravity: { kind: "custom", path: customPaths.Antigravity },
   Stitch: { kind: "custom", path: customPaths.Stitch },
-  Lovable: { kind: "image", src: "/icons/lovable.svg", wide: true },
+  Lovable: { kind: "image", src: "/icons/lovable-mark.svg" },
 };
 
 export function BrandIcon({
