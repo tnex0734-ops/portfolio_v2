@@ -1,6 +1,8 @@
 name: Portfolio review checks and source bundle
 
 on:
+  push:
+    branches: [portfolio-review-fixes]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
