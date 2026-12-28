@@ -205,7 +205,7 @@ export function AchievementsSection() {
             </span>
 
             {/* Clickable arrows for instant sliding */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 sm:gap-1.5">
               <button
                 type="button"
                 onClick={() => scrollToCard(Math.max(0, activeCardIndex - 1))}
@@ -221,7 +221,7 @@ export function AchievementsSection() {
                   scrollToCard(Math.min(achievements.length - 1, activeCardIndex + 1))
                 }
                 disabled={activeCardIndex === achievements.length - 1}
-                className="grid h-9 w-9 place-items-center rounded-full border-2 border-[var(--ink)] bg-white text-[var(--ink)] shadow-[2px_2px_0_#220608] hover:bg-[#e52424] hover:text-white hover:border-[#e52424] disabled:opacity-30 disabled:pointer-events-none transition-all active:translate-x-0.5 active:translate-y-0.5"
+                className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border-2 border-[var(--ink)] bg-white text-[var(--ink)] shadow-[2px_2px_0_#220608] hover:bg-[#e52424] hover:text-white hover:border-[#e52424] disabled:opacity-30 disabled:pointer-events-none transition-all active:translate-x-0.5 active:translate-y-0.5"
                 aria-label="Next achievement"
               >
                 <ChevronRight size={18} />
