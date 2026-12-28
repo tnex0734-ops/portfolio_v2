@@ -3,9 +3,11 @@
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { PenTool } from "lucide-react";
+import { BrandIcon } from "@/components/BrandIcon";
 
 interface OrbitTool {
   name: string;
+  iconName: string;
   category: string;
   color: string;
   bgTint: string;
@@ -155,24 +157,6 @@ function MacBookWorkstation({
     </div>
   );
 }
-// Stylized double-triangle delta glyph matching user reference screenshot
-function DeltaGlyph({ color }: { color: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4 shrink-0"
-      fill="none"
-      stroke={color}
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polygon points="12,3 2,21 22,21" />
-      <polygon points="12,10 7,18 17,18" />
-    </svg>
-  );
-}
-
 // 8 tools arranged in an open CIRCULAR orbit flanking the laptop on LEFT and RIGHT sides
 // Spacious breathing room between the laptop screen and cards (ZERO overlap, ZERO elements below)
 // Vertically bounded to ensure the ENTIRE section fits in a single viewport across all screens
@@ -180,6 +164,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   // ── LEFT FLANK (Circular Arc: Elegant spacing & vertically contained) ──
   {
     name: "FIGMA",
+    iconName: "Figma",
     category: "INTERFACE & PROTOTYPING",
     color: "#10b981",
     bgTint: "#f6fffb",
@@ -190,6 +175,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   },
   {
     name: "GPT",
+    iconName: "GPT",
     category: "REASONING & PROMPTING",
     color: "#10a37f",
     bgTint: "#f3fbf7",
@@ -200,6 +186,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   },
   {
     name: "LOVABLE",
+    iconName: "Lovable",
     category: "VIBE CODING & FULLSTACK",
     color: "#e52424",
     bgTint: "#fff9f9",
@@ -210,6 +197,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   },
   {
     name: "MIRO",
+    iconName: "Miro",
     category: "WORKSHOPS & MAPPING",
     color: "#eab308",
     bgTint: "#fffdf0",
@@ -222,6 +210,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   // ── RIGHT FLANK (Circular Arc: Elegant spacing & vertically contained) ──
   {
     name: "NEXT.JS",
+    iconName: "Next.js",
     category: "APP ROUTER & SSR",
     color: "#141416",
     bgTint: "#fafafa",
@@ -232,6 +221,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   },
   {
     name: "CLAUDE",
+    iconName: "Claude",
     category: "DESIGN INTELLIGENCE",
     color: "#ea580c",
     bgTint: "#fffdf9",
@@ -242,6 +232,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   },
   {
     name: "CANVA",
+    iconName: "Canva",
     category: "VISUALS & SOCIAL",
     color: "#06b6d4",
     bgTint: "#f5fdfd",
@@ -252,6 +243,7 @@ const TOOLS_ORBIT: OrbitTool[] = [
   },
   {
     name: "ANTIGRAVITY",
+    iconName: "Antigravity",
     category: "AGENTIC ENGINEERING",
     color: "#8b5cf6",
     bgTint: "#fbf9ff",
@@ -321,7 +313,7 @@ export function ToolsSection() {
             </span>
           </h2>
           <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#606068] font-medium max-w-md mx-auto leading-snug">
-            As you reach this workstation, my core tools emerge in a circular orbit flanking the laptop on the left and right.
+            I use these tools to research ideas, map user journeys, prototype interfaces, and bring digital products from concept to launch.
           </p>
         </div>
 
@@ -418,8 +410,9 @@ export function ToolsSection() {
                     {/* Brand Delta Glyph Box */}
                     <div
                       className="grid h-7 w-7 place-items-center rounded-xl border border-[#141416]/15 bg-white shrink-0 shadow-2xs"
+                      style={{ color: tool.color }}
                     >
-                      <DeltaGlyph color={tool.color} />
+                      <BrandIcon name={tool.iconName} className="h-4 w-4 max-w-full" />
                     </div>
 
                     {/* Bold Name & Clean Uppercase Sub-category */}
@@ -482,8 +475,9 @@ export function ToolsSection() {
               >
                 <div
                   className="grid h-6 w-6 place-items-center rounded-lg border border-[#141416]/15 bg-white shrink-0"
+                  style={{ color: tool.color }}
                 >
-                  <DeltaGlyph color={tool.color} />
+                  <BrandIcon name={tool.iconName} className="h-4 w-4 max-w-full" />
                 </div>
                 <div className="flex flex-col min-w-0 text-left">
                   <span className="font-black text-[10px] uppercase tracking-tight text-[#141416] truncate">
