@@ -114,7 +114,7 @@ export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultA
         
         {/* Section Header: Eyebrow label removed, clean bold heading */}
         <div className="mb-10 sm:mb-14 border-b-2 border-[var(--ink)] pb-4">
-          <h2 className="display-font text-4xl sm:text-6xl md:text-7xl font-black uppercase leading-[0.9] text-[var(--ink)]">
+          <h2 className="display-font text-[clamp(1.85rem,8vw,2.15rem)] sm:text-6xl md:text-7xl font-black uppercase tracking-tight leading-[0.9] text-[var(--ink)]">
             Experience
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-xl">
