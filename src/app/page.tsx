@@ -30,6 +30,7 @@ import { ExperienceBooksSection } from "@/components/ExperienceBooksSection";
 import { Preloader } from "@/components/preloader/Preloader";
 import { FloatingNavbar } from "@/components/FloatingNavbar";
 import { ToolsSection } from "@/components/ToolsSection";
+import { PixelSectionDivider } from "@/components/PixelSectionDivider";
 
 import {
   aiProjects,
@@ -88,11 +89,15 @@ export default function Home() {
         <HeroSection heroReady={heroReady} />
         <AboutRedSection />
         <ToolsSection />
-        <AiProductsSection />
+        <PixelSectionDivider />
         <UxUiProjectsSection />
+        <PixelSectionDivider flipped />
+        <AiProductsSection />
+        <PixelSectionDivider />
         <AchievementsSection />
+        <PixelSectionDivider flipped />
         <ExperienceBooksSection />
-        
+        <PixelSectionDivider />
 
         <ContactLetterSection />
       </main>
@@ -413,36 +418,6 @@ const FloatingShape = ({
 
 /* Punk-Collage Brutalism Helper Components */
 
-function BrutalistSectionDivider({ variant = "zigzag", className = "" }: { variant?: "zigzag" | "ripped" | "spikes"; className?: string }) {
-  if (variant === "ripped") {
-    return (
-      <div aria-hidden="true" className={`w-full overflow-hidden leading-none select-none my-6 ${className}`}>
-        <svg className="relative block w-full h-8 sm:h-12 text-[#e52424]" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="currentColor">
-          <path d="M0,0 L30,40 L60,10 L100,50 L140,20 L180,60 L230,15 L280,55 L320,25 L370,65 L420,10 L480,50 L530,20 L580,70 L640,15 L690,60 L750,20 L810,65 L870,25 L920,55 L980,10 L1040,60 L1100,20 L1150,50 L1200,0 L1200,120 L0,120 Z" />
-        </svg>
-      </div>
-    );
-  }
-
-  if (variant === "spikes") {
-    return (
-      <div aria-hidden="true" className={`w-full overflow-hidden leading-none select-none my-6 ${className}`}>
-        <svg className="relative block w-full h-6 sm:h-10 text-[var(--ink)]" viewBox="0 0 1200 60" preserveAspectRatio="none" fill="currentColor">
-          <path d="M0,0 L40,60 L80,0 L120,60 L160,0 L200,60 L240,0 L280,60 L320,0 L360,60 L400,0 L440,60 L480,0 L520,60 L560,0 L600,60 L640,0 L680,60 L720,0 L760,60 L800,0 L840,60 L880,0 L920,60 L960,0 L1000,60 L1040,0 L1080,60 L1120,0 L1160,60 L1200,0 L1200,60 L0,60 Z" />
-        </svg>
-      </div>
-    );
-  }
-
-  return (
-    <div aria-hidden="true" className={`w-full overflow-hidden leading-none select-none my-6 ${className}`}>
-      <svg className="relative block w-full h-6 sm:h-10 text-[#e52424]" viewBox="0 0 1200 40" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="4">
-        <path d="M0,20 L50,5 L100,35 L150,10 L200,30 L250,5 L300,35 L350,15 L400,30 L450,5 L500,35 L550,10 L600,30 L650,5 L700,35 L750,15 L800,30 L850,5 L900,35 L950,10 L1000,30 L1050,5 L1100,35 L1150,15 L1200,20" />
-      </svg>
-    </div>
-  );
-}
-
 function StarburstBadge({ text, className = "" }: { text: string; className?: string }) {
   return (
     <motion.div
@@ -521,7 +496,6 @@ function UxUiProjectsSection() {
 
   return (
     <>
-      <BrutalistSectionDivider variant="zigzag" />
       <section id="ux-ui" className="relative overflow-hidden py-10 sm:py-16 scroll-mt-16 bg-[var(--paper)]">
         {/* Invisible anchor for backward compatibility with #figma */}
         <span id="figma" className="absolute -top-20" aria-hidden="true" />

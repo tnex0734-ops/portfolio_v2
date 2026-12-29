@@ -11,7 +11,7 @@ interface NavItem {
 }
 
 const defaultNavItems: NavItem[] = [
-  { label: "Work", href: "#products" },
+  { label: "Work", href: "#ux-ui" },
   { label: "Playground", href: "#tools" },
   { label: "About", href: "#about" },
   { label: "Resume", href: "/Taushik_ux_resume.pdf", isDownload: true },
