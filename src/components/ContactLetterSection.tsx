@@ -16,6 +16,7 @@ import {
   ScrambleRevealText,
   TypeRevealText,
 } from "@/components/MotionText";
+import { StickerFooter } from "@/components/StickerFooter";
 
 export function ContactLetterSection({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -409,39 +410,9 @@ export function ContactLetterSection({ defaultOpen = false }: { defaultOpen?: bo
       </div>
 
       {/* =================================================================== */}
-      {/* 6. COMPLETE FOOTER: FULL ARTWORK "LESS CHAOS. MORE DESIGN."         */}
+      {/* 6. ARCHITECTURAL NOTCHED FOOTER + INTERACTIVE CONTACT STICKERS       */}
       {/* =================================================================== */}
-      <footer
-        className="relative w-full overflow-hidden select-none border-t border-[var(--line)]"
-        style={{
-          background: "linear-gradient(to bottom, #fdf6f6 0%, #fbe7e8 100%)",
-        }}
-      >
-        <div className="w-full max-w-7xl mx-auto px-2 sm:px-6 pt-8 pb-4 flex flex-col items-center justify-center">
-          
-          {/* Full Artwork Render */}
-          <div className="relative w-full max-w-5xl aspect-[1536/1024] sm:aspect-[16/9]">
-            <img
-              src="/footer_designer.png"
-              alt="Taushik - LESS CHAOS. MORE DESIGN."
-              className="w-full h-full object-contain object-bottom block"
-              loading="eager"
-            />
-          </div>
-
-          {/* Discrete back-to-top pill */}
-          <div className="mt-4 pb-2">
-            <a
-              href="#hero"
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/90 hover:bg-white text-xs font-mono font-bold text-[#141416] border border-[#141416]/20 shadow-sm transition-all hover:scale-105"
-            >
-              <span>Back to top</span>
-              <span>&uarr;</span>
-            </a>
-          </div>
-
-        </div>
-      </footer>
+      <StickerFooter />
     </section>
   );
 }
