@@ -205,7 +205,7 @@ export function AchievementsSection() {
 
           {/* Navigation Controls & Progress Pill */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <span className="font-mono text-[9px] sm:text-xs font-black uppercase tracking-widest text-[var(--ink)] bg-[#fff0f0] border-2 border-[var(--ink)] px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[2px_2px_0_#220608]">
+            <span className="font-mono text-[9px] sm:text-xs font-black uppercase tracking-widest text-[var(--ink)] bg-[#fff0f0] border-2 border-[var(--ink)] px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[2px_2px_0_#220608]">
               0{activeCardIndex + 1} / 0{achievements.length}
             </span>
 
