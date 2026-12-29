@@ -119,7 +119,7 @@ export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultA
         
         {/* Section Header: Eyebrow label removed, clean bold heading */}
         <div className="mb-10 sm:mb-14 border-b-2 border-[var(--ink)] pb-4">
-          <h2 className="display-font text-4xl sm:text-6xl md:text-7xl font-black uppercase leading-[0.9] text-[var(--ink)]">
+          <h2 className="display-font text-[clamp(1.35rem,6.2vw,1.95rem)] sm:text-6xl md:text-7xl font-black uppercase tracking-tight leading-[0.9] text-[var(--ink)]">
             <TypeRevealText text="Experience" speedMs={36} cursor />
           </h2>
           <EditorialRevealText
