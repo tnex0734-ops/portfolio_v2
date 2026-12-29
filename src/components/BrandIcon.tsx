@@ -1,5 +1,5 @@
 import {
-  siAnthropic,
+  siClaude,
   siFigma,
   siFirebase,
   siGithub,
@@ -32,6 +32,19 @@ const customPaths: Record<string, string> = {
   Stitch: "M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z",
 };
 
+const colorfulIconMap: Record<string, string> = {
+  Figma: "/icons/figma.svg",
+  GPT: "/icons/gpt.svg",
+  ChatGPT: "/icons/gpt.svg",
+  Lovable: "/icons/lovable-mark.svg",
+  Miro: "/icons/miro.svg",
+  "Next.js": "/icons/nextjs.svg",
+  Nextjs: "/icons/nextjs.svg",
+  Claude: "/icons/claude.svg",
+  Canva: "/icons/canva.svg",
+  Antigravity: "/icons/antigravity.svg",
+};
+
 const iconMap: Record<
   string,
   | { kind: "simple"; icon: SimpleIcon }
@@ -46,7 +59,7 @@ const iconMap: Record<
   "Node.js": { kind: "simple", icon: siNodedotjs },
   Github: { kind: "simple", icon: siGithub },
   GitHub: { kind: "simple", icon: siGithub },
-  Claude: { kind: "simple", icon: siAnthropic },
+  Claude: { kind: "simple", icon: siClaude },
   Miro: { kind: "simple", icon: siMiro },
   "Next.js": { kind: "simple", icon: siNextdotjs },
   Nextjs: { kind: "simple", icon: siNextdotjs },
@@ -67,10 +80,23 @@ const iconMap: Record<
 export function BrandIcon({
   name,
   className = "",
+  colorful = false,
 }: {
   name: string;
   className?: string;
+  colorful?: boolean;
 }) {
+  if (colorful && colorfulIconMap[name]) {
+    return (
+      <img
+        src={colorfulIconMap[name]}
+        alt=""
+        aria-hidden="true"
+        className={`h-4 w-4 shrink-0 object-contain ${className}`}
+      />
+    );
+  }
+
   const icon = iconMap[name] ?? {
     kind: "custom" as const,
     path: customPaths.Antigravity,

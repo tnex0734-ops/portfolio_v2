@@ -5,9 +5,8 @@ Repository: tnex0734-ops/portfolio_v2
 Branch: portfolio-review-fixes
 
 ## Implemented
-- Replaced the repeated delta/triangle glyph in the Tools orbit with the brand-specific BrandIcon component for Figma, GPT, Lovable, Miro, Next.js, Claude, Canva, and Antigravity (including a complete 6-petal OpenAI path for GPT and arched mark for Antigravity).
-- Applied the brand icons to both desktop orbit cards and the mobile tool grid.
-- Added a compact Lovable mark SVG for use inside small icon containers.
+- Replaced the custom CSS/terminal laptop graphic in the Tools section with a genuine Midnight MacBook Air hardware frame (`/macbook_air_midnight.png`) housing a minimal dark-mode screen (`taushik.space`, avatar, role, and interactive tool dock) in `src/components/ToolsSection.tsx`.
+- Replaced monochrome/triangle glyphs in the Tools orbit and mobile grid with full-color authentic brand SVG logos from `public/icons/` (`figma.svg`, `gpt.svg`, `lovable-mark.svg`, `miro.svg`, `nextjs.svg`, `claude.svg`, `canva.svg`, `antigravity.svg`) rendered via `colorful` mode in `src/components/BrandIcon.tsx`.
 - Replaced the animation-focused Tools description with a sentence about the actual design and product workflow.
 - Reduced the Experience heading size on phones (`320px`/`390px`) so the full word fits with comfortable margins while retaining larger tablet/desktop sizing.
 - Reduced the Achievement heading size on phones (`320px`/`390px`), added phone top clearance below the floating navbar, and compacted adjacent controls to prevent clipping or overflow.
@@ -22,6 +21,6 @@ Branch: portfolio-review-fixes
 
 ## QA
 - Verified `npm ci`, `npm run check`, and `npm run build` locally.
-- Verified Tools brand icons at `1280px` desktop and `390px` mobile, and verified Experience and Achievement headings at `390px` and `320px` widths with zero clipping or horizontal overflow.
+- Verified the real Midnight MacBook Air mockup, screen framing, dock icons, and all 8 full-color brand icons at `1280px` desktop and `390px` mobile, plus Experience and Achievement headings at `390px` and `320px` widths with zero clipping or horizontal overflow.
 - GitHub Actions will run `npm ci`, `npm run check`, `npm run build`, and package the source/assets into a ZIP artifact.
 - Do not merge/deploy until the PrepBlitz URL is supplied and verified.

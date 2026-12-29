@@ -18,7 +18,7 @@ interface OrbitTool {
   rotation: number;
 }
 
-// ── HIGH-CRAFT ARCHITECTURAL MACBOOK WORKSTATION (FRONTEND TASTE + HAIRLINE PRECISION + TAUSHIK AVATAR) ──
+// Authentic Apple MacBook Air Midnight studio hardware frame layered over a calm editorial display
 function MacBookWorkstation({
   isMobile = false,
   className = "",
@@ -30,130 +30,62 @@ function MacBookWorkstation({
     <div
       className={`relative select-none ${
         isMobile
-          ? "w-full max-w-[240px] xs:max-w-[270px]"
-          : "w-[290px] sm:w-[320px] lg:w-[345px] xl:w-[365px]"
-      } ${className}`}
-      style={{
-        filter: "drop-shadow(0 25px 35px rgba(0,0,0,0.35))",
-      }}
+          ? "w-[260px] xs:w-[290px]"
+          : "w-[310px] sm:w-[340px] lg:w-[375px] xl:w-[395px]"
+      } aspect-[800/485] ${className}`}
     >
-      {/* ── 1. LAPTOP LID & LIQUID RETINA DISPLAY (CNC Space Gray Anodized Aluminum) ── */}
-      <div className="relative w-full aspect-[16/10.2] bg-gradient-to-b from-[#2a2a30] via-[#1c1c20] to-[#131316] rounded-t-2xl sm:rounded-t-3xl border border-[#44444e] p-2 sm:p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.08)_inset] flex flex-col justify-between overflow-hidden">
-        
-        {/* Subtle diagonal glass reflection across the screen */}
-        <div
-          className="pointer-events-none absolute inset-0 z-30 opacity-40"
-          style={{
-            background:
-              "linear-gradient(115deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 28%, transparent 45%, transparent 100%)",
-          }}
-          aria-hidden="true"
-        />
-
-        {/* ── Top Chrome & Camera Notch ── */}
-        <div className="relative z-20 flex items-center justify-between pb-1.5 border-b border-white/[0.08] text-[8px] sm:text-[9.5px] font-mono">
-          {/* macOS Traffic Lights */}
-          <div className="flex items-center gap-1 sm:gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#ff5f56] shadow-[0_0_3px_#ff5f56]/40 block" />
-            <span className="w-2 h-2 rounded-full bg-[#ffbd2e] shadow-[0_0_3px_#ffbd2e]/40 block" />
-            <span className="w-2 h-2 rounded-full bg-[#27c93f] shadow-[0_0_3px_#27c93f]/40 block" />
-          </div>
-
-          {/* Centered Camera Notch */}
-          <div className="absolute left-1/2 -top-2 -translate-x-1/2 w-12 sm:w-16 h-3 bg-[#0d0d10] rounded-b-md border-b border-x border-[#28282e] flex items-center justify-center gap-1.5 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#161e2e] ring-1 ring-white/10 block" />
-            <span className="w-0.5 h-0.5 rounded-full bg-[#22c55e] animate-pulse block" />
-          </div>
-
-          {/* Hairline Workspace Label & Live Status */}
-          <div className="flex items-center gap-1.5 text-white/60">
-            <span className="tracking-wide hidden xs:inline">taushik.space</span>
-            <div className="w-1.5 h-1.5 rounded-full bg-[#e52424] animate-ping" />
-          </div>
+      {/* Screen Layer fitted behind the transparent MacBook bezel aperture (x: 9.8%..90.2%, y: 2.8%..89%) */}
+      <div
+        className="absolute left-[9.8%] right-[9.8%] top-[2.8%] bottom-[11%] z-10 overflow-hidden rounded-t-[6px] flex flex-col justify-between bg-[#141316]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 82% 88%, rgba(229, 36, 36, 0.28) 0%, transparent 56%), radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.08) 0%, transparent 48%), linear-gradient(155deg, #1b1a1f 0%, #101013 100%)",
+        }}
+      >
+        {/* Minimalist macOS menu bar split around hardware camera notch */}
+        <div className="flex items-center justify-between px-3 sm:px-4 pt-1.5 text-[7px] sm:text-[8.5px] font-medium text-white/75 tracking-tight">
+          <span>taushik.space</span>
+          <span className="text-white/55">Hyderabad</span>
         </div>
 
-        {/* ── Screen Display Area: Obsidian Canvas with Hairline Red Cartesian Grid ── */}
-        <div
-          className="relative z-10 flex-1 rounded-xl my-1 p-2 sm:p-2.5 flex flex-col items-center justify-between overflow-hidden bg-[#0d0d10]"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(229, 36, 36, 0.16) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(229, 36, 36, 0.16) 1px, transparent 1px)
-            `,
-            backgroundSize: "14px 14px",
-          }}
-        >
-          {/* Hairline Corner Coordinates */}
-          <div className="w-full flex items-center justify-between text-[7px] sm:text-[8px] font-mono text-[#e52424]/75 select-none font-bold">
-            <span>+ [0, 0]</span>
-            <span className="text-white/40 font-normal">v2.6 // PROD</span>
-            <span>+ [1920, 1080]</span>
+        {/* Clean editorial identity centerpiece */}
+        <div className="flex flex-col items-center justify-center text-center px-3 my-auto">
+          <div className="relative h-11 w-11 sm:h-14 sm:w-14 rounded-full overflow-hidden ring-2 ring-white/25 shadow-lg bg-[#e52424]">
+            <img
+              src="/mascot_avatar.png"
+              alt="Taushik Chandana portrait"
+              className="w-full h-full object-cover"
+            />
           </div>
-
-          {/* ── CENTERPIECE: TAUSHIK'S MASCOT (HAIRLINE & PONYTAIL) + CREATIVE ENGINE MATRIX ── */}
-          <div className="flex items-center gap-2.5 sm:gap-3 my-auto py-1">
-            {/* Taushik Avatar Badge with Hairline Ring and Starburst Accent */}
-            <div className="relative shrink-0">
-              <div className="relative w-11 h-11 sm:w-13 sm:h-13 rounded-full border-2 border-[#e52424] bg-[#141416] p-0.5 shadow-[0_0_12px_rgba(229,36,36,0.4)] overflow-hidden">
-                <img
-                  src="/mascot_avatar.png"
-                  alt="Taushik Chandana mascot with hairline and ponytail"
-                  className="w-full h-full object-cover rounded-full"
-                />
-              </div>
-              <motion.span
-                animate={{ rotate: 360 }}
-                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-                className="absolute -top-1 -right-1 text-[#ffd000] text-[10px] sm:text-xs leading-none drop-shadow-sm inline-block origin-center"
-              >
-                ✦
-              </motion.span>
-            </div>
-
-            {/* Creative Engineering Micro-dossier */}
-            <div className="flex flex-col text-left min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[9px] sm:text-[10.5px] font-black uppercase text-white tracking-wider truncate">
-                  TAUSHIK CHANDANA
-                </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
-              </div>
-
-              <span className="font-mono text-[7px] sm:text-[8.5px] font-bold text-[#e52424] uppercase tracking-widest mt-0.5">
-                CREATIVE TECH &bull; VIBE CODING
-              </span>
-
-              {/* Hairline Code Status Capsule */}
-              <div className="mt-1 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 font-mono text-[6.5px] sm:text-[7.5px] text-white/80 tracking-tight whitespace-nowrap">
-                <span className="text-[#e52424] font-bold">const</span> stack = [<span className="text-[#ffd000]">React</span>, <span className="text-[#38bdf8]">Next</span>, <span className="text-[#4ade80]">AI</span>];
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Hairline Status Bar */}
-          <div className="w-full flex items-center justify-between text-[6.5px] sm:text-[7.5px] font-mono text-white/50 pt-1 border-t border-white/[0.08]">
-            <span className="text-[#22c55e] font-bold flex items-center gap-1">
-              <span className="w-1 h-1 rounded-full bg-[#22c55e] animate-ping" />
-              10+ ENGINES LOADED
-            </span>
-            <span className="text-white/40">60 FPS &bull; HYD, IN</span>
-          </div>
+          <span className="mt-2 font-sans text-[10.5px] sm:text-[13px] font-bold tracking-tight text-white">
+            Taushik Chandana
+          </span>
+          <span className="text-[7.5px] sm:text-[9px] font-medium text-white/65 tracking-wide mt-0.5">
+            UI/UX &amp; Product Designer
+          </span>
         </div>
 
-        {/* Display Hinge Notch */}
-        <div className="flex justify-center -mb-0.5">
-          <div className="w-16 sm:w-20 h-1 bg-[#3a3a44] rounded-full" />
+        {/* Quiet macOS frosted glass dock at screen base */}
+        <div className="flex justify-center pb-1.5 sm:pb-2">
+          <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 shadow-sm">
+            <img src="/icons/figma.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+            <img src="/icons/gpt.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+            <img src="/icons/claude.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+            <img src="/icons/lovable-mark.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+            <img src="/icons/miro.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+            <img src="/icons/nextjs.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+            <img src="/icons/canva.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+            <img src="/icons/antigravity.svg" alt="" aria-hidden="true" className="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain" />
+          </div>
         </div>
       </div>
 
-      {/* ── 2. LAPTOP KEYBOARD BASE CHASSIS (CNC Unibody with Thumb Notch) ── */}
-      <div className="w-[108%] -ml-[4%] h-4 sm:h-5 bg-gradient-to-b from-[#32323a] via-[#24242a] to-[#18181c] rounded-b-xl sm:rounded-b-2xl border-t border-white/20 border-b-2 border-black/60 shadow-[0_16px_36px_rgba(0,0,0,0.5)] flex items-start justify-center">
-        {/* CNC Precision Lid-opening Thumb Notch */}
-        <div className="w-16 sm:w-20 h-1 sm:h-1.5 bg-[#0f0f12] rounded-b-md border-t border-black/80 shadow-inner" />
-      </div>
-
-      {/* Subtle Under-Chassis Drop Shadow */}
-      <div className="w-[88%] mx-auto h-2 bg-black/40 blur-sm rounded-full -mt-1" />
+      {/* Real Midnight MacBook Air hardware frame overlay */}
+      <img
+        src="/macbook_air_midnight.png"
+        alt="Apple MacBook Air Midnight workstation"
+        className="relative z-20 w-full h-full object-contain pointer-events-none drop-shadow-[0_22px_28px_rgba(20,20,22,0.28)]"
+      />
     </div>
   );
 }
@@ -320,30 +252,23 @@ export function ToolsSection() {
         {/* ── DESKTOP STAGE: LAPTOP IN CENTER, TOOLS ORBIT ON LEFT & RIGHT (FIT IN 1 VIEWPORT) ── */}
         <div className="hidden md:flex relative w-full max-w-5xl mx-auto items-center justify-center min-h-[300px] lg:min-h-[330px] xl:min-h-[350px] scale-[0.86] lg:scale-[0.94] xl:scale-100 origin-center transition-transform my-auto">
           
-          {/* Centered Tilted Isometric 3D Laptop */}
+          {/* Centered Real MacBook Workstation */}
           <div className="relative z-10 pointer-events-auto">
             <motion.div
-              initial={{ rotateX: 28, y: -20, opacity: 0 }}
+              initial={{ y: -12, opacity: 0, scale: 0.96 }}
               animate={
                 isInView
                   ? {
-                      rotateX: 18,
-                      rotateZ: -4,
-                      rotateY: 3,
-                      y: [0, -6, 0],
+                      y: [0, -5, 0],
                       opacity: 1,
+                      scale: 1,
                     }
-                  : { rotateX: 28, y: -20, opacity: 0 }
+                  : { y: -12, opacity: 0, scale: 0.96 }
               }
               transition={{
-                rotateX: { type: "spring", stiffness: 85, damping: 15 },
-                rotateZ: { type: "spring", stiffness: 85, damping: 15 },
-                opacity: { duration: 0.5 },
+                opacity: { duration: 0.45 },
+                scale: { type: "spring", stiffness: 90, damping: 16 },
                 y: { duration: 4.5, repeat: Infinity, ease: "easeInOut" },
-              }}
-              style={{
-                perspective: 1200,
-                transformStyle: "preserve-3d",
               }}
               className="cursor-default"
             >
@@ -407,12 +332,11 @@ export function ToolsSection() {
                       backgroundColor: tool.bgTint,
                     }}
                   >
-                    {/* Brand Delta Glyph Box */}
+                    {/* Official Brand Mark Box */}
                     <div
                       className="grid h-7 w-7 place-items-center rounded-xl border border-[#141416]/15 bg-white shrink-0 shadow-2xs"
-                      style={{ color: tool.color }}
                     >
-                      <BrandIcon name={tool.iconName} className="h-4 w-4 max-w-full" />
+                      <BrandIcon name={tool.iconName} colorful className="h-4 w-4 max-w-full" />
                     </div>
 
                     {/* Bold Name & Clean Uppercase Sub-category */}
@@ -435,20 +359,20 @@ export function ToolsSection() {
         {/* ── MOBILE VIEW (< md): CENTERED LAPTOP WITH LEFT & RIGHT SIDES IN FULL VIEW ── */}
         <div className="md:hidden flex flex-col items-center justify-center w-full my-auto py-1">
           
-          {/* Centered Compact 3D Laptop with Frontend Craft & Hairline Precision */}
+          {/* Centered Compact Real MacBook */}
           <motion.div
-            initial={{ rotateX: 20, opacity: 0 }}
+            initial={{ y: -8, opacity: 0, scale: 0.96 }}
             animate={
               isInView
-                ? { rotateX: 14, rotateZ: -3, y: [0, -4, 0], opacity: 1 }
-                : { rotateX: 20, opacity: 0 }
+                ? { y: [0, -4, 0], opacity: 1, scale: 1 }
+                : { y: -8, opacity: 0, scale: 0.96 }
             }
             transition={{
-              rotateX: { type: "spring", stiffness: 85, damping: 15 },
-              opacity: { duration: 0.5 },
+              opacity: { duration: 0.45 },
+              scale: { type: "spring", stiffness: 90, damping: 16 },
               y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
             }}
-            className="mb-2.5 cursor-default"
+            className="mb-3 cursor-default"
           >
             <MacBookWorkstation isMobile={true} />
           </motion.div>
@@ -475,9 +399,8 @@ export function ToolsSection() {
               >
                 <div
                   className="grid h-6 w-6 place-items-center rounded-lg border border-[#141416]/15 bg-white shrink-0"
-                  style={{ color: tool.color }}
                 >
-                  <BrandIcon name={tool.iconName} className="h-4 w-4 max-w-full" />
+                  <BrandIcon name={tool.iconName} colorful className="h-4 w-4 max-w-full" />
                 </div>
                 <div className="flex flex-col min-w-0 text-left">
                   <span className="font-black text-[10px] uppercase tracking-tight text-[#141416] truncate">
