@@ -4,6 +4,11 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Bookmark as BookmarkIcon, Sparkle, Star } from "lucide-react";
 import { experience } from "@/lib/content";
+import {
+  EditorialRevealText,
+  ScrambleRevealText,
+  TypeRevealText,
+} from "@/components/MotionText";
 
 export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultActiveIndex?: number | null } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -115,11 +120,14 @@ export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultA
         {/* Section Header: Eyebrow label removed, clean bold heading */}
         <div className="mb-10 sm:mb-14 border-b-2 border-[var(--ink)] pb-4">
           <h2 className="display-font text-4xl sm:text-6xl md:text-7xl font-black uppercase leading-[0.9] text-[var(--ink)]">
-            Experience
+            <TypeRevealText text="Experience" speedMs={36} cursor />
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-xl">
-            Stacked chronologically from earliest role to current leadership. Hover over the bookmarks hanging on the right to reveal role details.
-          </p>
+          <EditorialRevealText
+            as="p"
+            text="Stacked chronologically from earliest role to current leadership. Hover over the bookmarks hanging on the right to reveal role details."
+            stagger={0.022}
+            className="mt-2 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-xl"
+          />
         </div>
 
         {/* ── FRONT-FACING STACK OF BOOKS WITH RANDOMIZED SIZES ── */}
@@ -169,7 +177,7 @@ export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultA
 
                   {/* Company Name, Dates & Sub-Text */}
                   <div className="min-w-0">
-                    <h3 className="font-extrabold text-base sm:text-xl md:text-2xl uppercase tracking-wider text-white truncate drop-shadow-sm">
+                    <h3 className="card-title-font font-extrabold text-base sm:text-xl md:text-2xl uppercase tracking-tight text-white truncate drop-shadow-sm">
                       {item.company}
                     </h3>
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
@@ -177,7 +185,7 @@ export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultA
                         {item.date}
                       </span>
                       <span className="text-white/40 text-xs hidden sm:inline">&bull;</span>
-                      <span className="hidden sm:inline font-mono text-xs text-white/80 font-medium truncate">
+                      <span className="hidden sm:inline card-serif-italic text-sm sm:text-base text-white/90 font-normal truncate">
                         {style.subText}
                       </span>
                       {/* Mobile Visible Role Pill */}
@@ -252,7 +260,7 @@ export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultA
                             ROLE
                           </span>
                           <span className="font-mono text-xs sm:text-sm font-black uppercase tracking-tight leading-tight mt-0.5">
-                            {item.role}
+                            <ScrambleRevealText text={item.role} trigger={isHovered} duration={0.35} />
                           </span>
                         </div>
                       </div>

@@ -4,6 +4,11 @@ import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { MapPin, Sparkle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  EditorialRevealText,
+  ScrambleRevealText,
+  TypeRevealText,
+} from "@/components/MotionText";
 
 /* ------------------------------------------------------------------ */
 /*  Authentic 8-Bit Pixel Art Flowers (Faithful to Reference Image)    */
@@ -201,7 +206,7 @@ export function AboutRedSection() {
               transition={{ duration: 0.5 }}
               className="font-mono text-[10px] sm:text-xs md:text-sm font-bold tracking-[0.26em] text-white/90 uppercase"
             >
-              UI/UX &amp; PRODUCT DESIGNER
+              <ScrambleRevealText text="UI/UX & PRODUCT DESIGNER" duration={0.55} />
             </motion.div>
           </div>
 
@@ -213,7 +218,7 @@ export function AboutRedSection() {
             transition={{ duration: 0.45 }}
             className="font-mono text-xs sm:text-sm md:text-base lg:text-lg font-black tracking-[0.3em] text-white uppercase mb-1 sm:mb-2 text-center"
           >
-            HI, I AM
+            <TypeRevealText text="HI, I AM" speedMs={42} cursorColor="#ffffff" />
           </motion.div>
 
           {/* Centerpiece Name: Taush + [Pixel Sunflower] + k (Letter 'i' removed) */}
@@ -244,7 +249,7 @@ export function AboutRedSection() {
               className="font-mono text-[10px] sm:text-xs md:text-sm font-bold tracking-[0.22em] text-white/90 uppercase flex items-center gap-1.5"
             >
               <MapPin size={13} className="text-white/80" />
-              <span>BASED IN HYDERABAD</span>
+              <ScrambleRevealText text="BASED IN HYDERABAD" duration={0.5} delay={0.12} />
             </motion.div>
           </div>
         </div>
@@ -275,13 +280,20 @@ export function AboutRedSection() {
 
             {/* The Descriptive Narrative & Pill Badges */}
             <div className="lg:col-span-7 text-center lg:text-left space-y-3.5 sm:space-y-5">
-              <p className="text-sm xs:text-base sm:text-xl md:text-2xl font-bold leading-relaxed sm:leading-snug text-white tracking-tight">
-                I&apos;m a UI/UX &amp; Product Designer bridging the gap between user experience, visual craft, and design engineering. I build intuitive digital interfaces and product architectures that turn complex systems into seamless user journeys.
-              </p>
+              <EditorialRevealText
+                as="p"
+                text="I'm a UI/UX & Product Designer bridging the gap between user experience, visual craft, and design engineering. I build intuitive digital interfaces and product architectures that turn complex systems into seamless user journeys."
+                stagger={0.022}
+                className="card-body-font text-sm xs:text-base sm:text-xl md:text-2xl font-bold leading-relaxed sm:leading-snug text-white tracking-tight"
+              />
 
-              <p className="text-xs xs:text-sm sm:text-base md:text-lg leading-relaxed text-white/85 font-medium">
-                Beyond traditional screens, I focus on how products are built and shipped—combining design systems, modern frontend code, AI stack workflows, vibe coding, and rapid prototyping to turn bold ideas into production-ready software.
-              </p>
+              <EditorialRevealText
+                as="p"
+                text="Beyond traditional screens, I focus on how products are built and shipped—combining design systems, modern frontend code, AI stack workflows, vibe coding, and rapid prototyping to turn bold ideas into production-ready software."
+                delay={0.15}
+                stagger={0.018}
+                className="card-body-font text-xs xs:text-sm sm:text-base md:text-lg leading-relaxed text-white/85 font-medium"
+              />
 
               {/* Clean Pill Badges Featuring Vibe Coding */}
               <div className="pt-4 border-t border-white/20 flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-2.5">

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { PenTool } from "lucide-react";
 import { BrandIcon } from "@/components/BrandIcon";
+import { EditorialRevealText, ScrambleRevealText } from "@/components/MotionText";
 
 interface OrbitTool {
   name: string;
@@ -244,9 +245,12 @@ export function ToolsSection() {
               Laptop?
             </span>
           </h2>
-          <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#606068] font-medium max-w-md mx-auto leading-snug">
-            I use these tools to research ideas, map user journeys, prototype interfaces, and bring digital products from concept to launch.
-          </p>
+          <EditorialRevealText
+            as="p"
+            text="I use these tools to research ideas, map user journeys, prototype interfaces, and bring digital products from concept to launch."
+            stagger={0.025}
+            className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#606068] font-medium max-w-md mx-auto leading-snug"
+          />
         </div>
 
         {/* ── DESKTOP STAGE: LAPTOP IN CENTER, TOOLS ORBIT ON LEFT & RIGHT (FIT IN 1 VIEWPORT) ── */}
@@ -341,11 +345,11 @@ export function ToolsSection() {
 
                     {/* Bold Name & Clean Uppercase Sub-category */}
                     <div className="flex flex-col text-left pr-1">
-                      <span className="font-black text-[11px] sm:text-xs uppercase tracking-tight text-[#141416]">
+                      <span className="card-title-font font-extrabold text-xs sm:text-[13px] uppercase tracking-tight text-[#141416]">
                         {tool.name}
                       </span>
                       <span className="font-mono text-[8px] sm:text-[8.5px] font-bold text-[#686872] uppercase tracking-wider">
-                        {tool.category}
+                        <ScrambleRevealText text={tool.category} trigger={isInView} delay={0.14 + pairIndex * 0.08} duration={0.42} />
                       </span>
                     </div>
                   </motion.div>
@@ -403,7 +407,7 @@ export function ToolsSection() {
                   <BrandIcon name={tool.iconName} colorful className="h-4 w-4 max-w-full" />
                 </div>
                 <div className="flex flex-col min-w-0 text-left">
-                  <span className="font-black text-[10px] uppercase tracking-tight text-[#141416] truncate">
+                  <span className="card-title-font font-extrabold text-[11px] uppercase tracking-tight text-[#141416] truncate">
                     {tool.name}
                   </span>
                   <span className="font-mono text-[7px] font-bold text-[#686872] uppercase tracking-wider truncate">
