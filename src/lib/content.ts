@@ -105,7 +105,7 @@ export const aiProjects: AiProject[] = [
     description:
       "Cross-platform exam preparation experience for Gen Z students with progress tracking.",
     tools: ["Lovable"],
-    link: "https://prepblitz.lovable.app",
+    link: "https://prepblitz.vercel.app",
     icon: "/projects/prepblitz.png",
     screenshot: "/projects/prepblitz_screenshot.png",
     status: "Under Progress",
