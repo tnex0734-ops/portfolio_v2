@@ -84,7 +84,7 @@ export function AchievementsSection() {
       className="relative h-[360vh] bg-white text-[var(--ink)] scroll-mt-0 select-none border-b border-[var(--line)]"
     >
       {/* ── STICKY VIEWPORT CONTAINER (IN A SINGLE VIEWPORT EVERYTHING IS VISIBLE) ── */}
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-center overflow-hidden px-4 sm:px-8 lg:px-12 py-3 sm:py-6 relative">
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-center overflow-hidden px-4 sm:px-8 lg:px-12 pt-16 pb-3 sm:py-6 relative">
         
         {/* ── GEOMETRICAL SHAPES ON LEFT SIDE ── */}
         {/* ── BOLD KINETIC GEOMETRICAL INSTRUMENTS ON LEFT SIDE ── */}
@@ -193,7 +193,7 @@ export function AchievementsSection() {
         <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-wrap items-center sm:items-end justify-between gap-2 sm:gap-4 mb-3 sm:mb-5 pb-3 border-b-2 border-[var(--ink)]">
           <div className="min-w-0">
             {/* The single clean heading: "Achievement" (Eyebrow label removed) */}
-            <h2 className="display-font text-[clamp(1.45rem,7vw,1.8rem)] sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[var(--ink)] leading-[0.95]">
+            <h2 className="display-font text-[clamp(1.1rem,5.2vw,1.55rem)] sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[var(--ink)] leading-[0.95]">
               Achievement
             </h2>
           </div>
