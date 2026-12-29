@@ -31,6 +31,11 @@ import { Preloader } from "@/components/preloader/Preloader";
 import { FloatingNavbar } from "@/components/FloatingNavbar";
 import { ToolsSection } from "@/components/ToolsSection";
 import { PixelSectionDivider } from "@/components/PixelSectionDivider";
+import {
+  EditorialRevealText,
+  ScrambleRevealText,
+  TypeRevealText,
+} from "@/components/MotionText";
 
 import {
   aiProjects,
@@ -204,13 +209,13 @@ function HeroSection({ heroReady }: { heroReady: boolean }) {
             {/* Top Frame Bar */}
             <div className="relative flex items-center justify-between text-[#e52424] font-black text-[9px] xs:text-[10px] sm:text-xs md:text-sm tracking-wider uppercase mb-2 sm:mb-3 px-1 sm:px-2">
               <span className="flex items-center gap-1 sm:gap-2 font-bold">
-                TAUSHIK CHANDANA
+                <ScrambleRevealText text="TAUSHIK CHANDANA" trigger={heroReady} duration={0.55} />
                 <motion.span animate={{ scale: [1, 1.4, 1], opacity: [0.8, 1, 0.8] }} transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }} className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#e52424] inline-block shadow-xs" />
               </span>
               <div className="flex-1 mx-1.5 sm:mx-6 h-[1.5px] bg-[#e52424]" />
               <span className="flex items-center gap-1 sm:gap-2 font-bold">
                 <motion.span animate={{ scale: [1, 1.4, 1], opacity: [0.8, 1, 0.8] }} transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }} className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#e52424] inline-block shadow-xs" />
-                2026
+                <TypeRevealText text="2026" trigger={heroReady} delay={0.18} speedMs={55} cursor={false} />
               </span>
             </div>
 
@@ -358,13 +363,13 @@ function HeroSection({ heroReady }: { heroReady: boolean }) {
             {/* Bottom Frame Bar */}
             <div className="relative flex items-center justify-between text-[#e52424] font-black text-[9px] xs:text-[10px] sm:text-xs md:text-sm tracking-wider uppercase mt-4 sm:mt-6 px-1 sm:px-2">
               <span className="flex items-center gap-1 sm:gap-2 font-bold">
-                UI/UX DESIGNER
+                <TypeRevealText text="UI/UX DESIGNER" trigger={heroReady} delay={0.22} speedMs={32} cursor />
                 <motion.span animate={{ scale: [1, 1.4, 1], opacity: [0.8, 1, 0.8] }} transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }} className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#e52424] inline-block shadow-xs" />
               </span>
               <div className="flex-1 mx-1.5 sm:mx-6 h-[1.5px] bg-[#e52424]" />
               <span className="flex items-center gap-1 sm:gap-2 font-bold">
                 <motion.span animate={{ scale: [1, 1.4, 1], opacity: [0.8, 1, 0.8] }} transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }} className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#e52424] inline-block shadow-xs" />
-                PRODUCT DESIGNER
+                <TypeRevealText text="PRODUCT DESIGNER" trigger={heroReady} delay={0.34} speedMs={32} cursor />
               </span>
             </div>
           </motion.div>
@@ -634,7 +639,7 @@ function AiProductsSection() {
         <div className="w-full relative z-10 px-2 sm:px-4">
           <motion.div {...fadeIn} className="text-center mb-3 sm:mb-4">
             <h2 className="display-font text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[var(--ink)] tracking-tight leading-tight">
-              AI Powered Products / Side Projects
+              <TypeRevealText text="AI Powered Products / Side Projects" speedMs={24} cursor />
             </h2>
           </motion.div>
 

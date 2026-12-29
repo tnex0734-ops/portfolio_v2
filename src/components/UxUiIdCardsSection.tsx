@@ -14,6 +14,11 @@ import {
 } from "lucide-react";
 import { uxUiProjects, type UxUiProject } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import {
+  EditorialRevealText,
+  ScrambleRevealText,
+  TypeRevealText,
+} from "@/components/MotionText";
 
 interface UxUiIdCardsSectionProps {
   onOpenModal?: (project: UxUiProject) => void;
@@ -180,7 +185,7 @@ function SingleIdCard({ project, index, onLaunch }: SingleIdCardProps) {
             {/* Top Lanyard Slot Cutout */}
             <div className="relative flex items-center justify-between pb-2 border-b border-neutral-200">
               <span className="font-mono text-[9px] font-black uppercase tracking-wider text-[#e52424]">
-                PASS // 0{index + 1}
+                <ScrambleRevealText text={`PASS // 0${index + 1}`} duration={0.45} />
               </span>
 
               {/* Physical Oval Badge Slot */}
@@ -217,11 +222,11 @@ function SingleIdCard({ project, index, onLaunch }: SingleIdCardProps) {
                 </span>
               </div>
 
-              <h4 className="font-sans text-xl sm:text-2xl font-black text-[var(--ink)] tracking-tight leading-tight mt-0.5">
+              <h4 className="card-title-font text-xl sm:text-2xl font-extrabold text-[var(--ink)] leading-tight mt-0.5">
                 {project.title}
               </h4>
 
-              <p className="mt-1 text-[11px] sm:text-xs text-[var(--muted)] font-medium leading-relaxed line-clamp-2">
+              <p className="card-body-font mt-1 text-[11px] sm:text-xs text-[var(--muted)] font-medium leading-relaxed line-clamp-2">
                 {project.subtitle}
               </p>
             </div>
@@ -288,17 +293,17 @@ function SingleIdCard({ project, index, onLaunch }: SingleIdCardProps) {
             {/* Core Project Dossier Content */}
             <div className="relative z-10 py-1 flex-1 flex flex-col justify-around">
               <div>
-                <span className="inline-block px-2 py-0.5 rounded-md bg-[#e52424]/10 text-[#e52424] font-mono text-[9px] font-black uppercase tracking-wider border border-[#e52424]/20">
+                <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#e52424]/10 text-[#e52424] card-serif-italic text-sm sm:text-base font-normal tracking-wide border border-[#e52424]/20">
                   {details.role}
                 </span>
 
-                <h4 className="font-sans text-xl sm:text-2xl font-black text-[var(--ink)] tracking-tight leading-tight mt-1">
+                <h4 className="card-title-font text-xl sm:text-2xl font-extrabold text-[var(--ink)] leading-tight mt-1">
                   {project.title}
                 </h4>
               </div>
 
               {/* Detailed Description */}
-              <p className="text-[11px] sm:text-xs text-[var(--ink)]/85 font-medium leading-relaxed my-1">
+              <p className="card-body-font text-[11px] sm:text-xs text-[var(--ink)]/85 font-medium leading-relaxed my-1">
                 {details.description}
               </p>
 
@@ -400,12 +405,17 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
       {/* ── Section Header ── */}
       <div className="relative z-10 text-center max-w-3xl mx-auto mb-8 sm:mb-12">
         <h3 className="display-font text-3xl sm:text-5xl md:text-6xl font-black uppercase text-[var(--ink)] tracking-tight leading-[1.05]">
-          UX / UI Projects <motion.span animate={{ rotate: 360 }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }} className="inline-block text-[#e52424] origin-center">✦</motion.span> Built to Ship
+          <TypeRevealText text="UX / UI Projects" speedMs={30} cursor={false} />{" "}
+          <motion.span animate={{ rotate: 360 }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }} className="inline-block text-[#e52424] origin-center">✦</motion.span>{" "}
+          <TypeRevealText text="Built to Ship" delay={0.35} speedMs={30} cursor />
         </h3>
 
-        <p className="mt-3 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-xl mx-auto">
-          Comprehensive user research, interactive component prototypes, production design systems, and Figma files.
-        </p>
+        <EditorialRevealText
+          as="p"
+          text="Comprehensive user research, interactive component prototypes, production design systems, and Figma files."
+          stagger={0.025}
+          className="mt-3 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-xl mx-auto"
+        />
 
         {/* Feature Pill Badges */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">

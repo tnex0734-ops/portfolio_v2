@@ -11,6 +11,11 @@ import {
   MessageCircle,
   MousePointerClick,
 } from "lucide-react";
+import {
+  EditorialRevealText,
+  ScrambleRevealText,
+  TypeRevealText,
+} from "@/components/MotionText";
 
 export function ContactLetterSection({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -156,7 +161,7 @@ export function ContactLetterSection({ defaultOpen = false }: { defaultOpen?: bo
             <span className="font-editorial-italic italic font-normal text-[#e52424] drop-shadow-sm">
               design
             </span>{" "}
-            incredible work together.
+            <TypeRevealText text="incredible work together." speedMs={26} cursor />
           </h2>
           
           <p className="mt-3 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-lg mx-auto">
@@ -198,19 +203,24 @@ export function ContactLetterSection({ defaultOpen = false }: { defaultOpen?: bo
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-mono text-[10px] sm:text-xs font-black uppercase tracking-widest text-neutral-800">
-                    DISPATCH LETTER // TAUSHIK CHANDANA
+                    <ScrambleRevealText text="DISPATCH LETTER // TAUSHIK CHANDANA" trigger={isOpen} duration={0.48} />
                   </span>
                   <span className="h-1 w-1 rounded-full bg-neutral-900" />
                   <span className="font-mono text-[10px] sm:text-xs font-bold text-neutral-700">
                     HYDERABAD &bull; INDIA
                   </span>
                 </div>
-                <h3 className="font-extrabold text-2xl sm:text-3xl text-neutral-950 tracking-tight">
-                  Taushik Chandana
+                <h3 className="card-title-font font-extrabold text-2xl sm:text-3xl text-neutral-950">
+                  <TypeRevealText text="Taushik Chandana" trigger={isOpen} speedMs={24} cursor />
                 </h3>
-                <p className="text-xs sm:text-sm font-semibold text-neutral-800 mt-1 max-w-lg leading-relaxed">
-                  UI/UX &amp; Product Designer &bull; Specializing in design systems, vibe coding, heuristics, and high-impact software experiences.
-                </p>
+                <EditorialRevealText
+                  as="p"
+                  text="UI/UX & Product Designer • Specializing in design systems, vibe coding, heuristics, and high-impact software experiences."
+                  trigger={isOpen}
+                  delay={0.12}
+                  stagger={0.02}
+                  className="card-body-font text-xs sm:text-sm font-semibold text-neutral-800 mt-1 max-w-lg leading-relaxed"
+                />
               </div>
 
               {/* Verified Airmail Stamp Badge */}
@@ -248,11 +258,17 @@ export function ContactLetterSection({ defaultOpen = false }: { defaultOpen?: bo
                           {track.category}
                         </span>
                       </div>
-                      <h4 className="font-extrabold text-base sm:text-lg text-neutral-950 mt-0.5 truncate">
+                      <h4 className="card-title-font font-extrabold text-base sm:text-lg text-neutral-950 mt-0.5 truncate">
                         {track.title}
                       </h4>
                       <p className="font-mono text-xs sm:text-sm text-neutral-800 font-medium truncate">
-                        {track.detail}
+                        <TypeRevealText
+                          text={track.detail}
+                          trigger={isOpen}
+                          delay={0.14}
+                          speedMs={16}
+                          cursor={false}
+                        />
                       </p>
                     </div>
                   </div>

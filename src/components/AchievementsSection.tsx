@@ -4,6 +4,11 @@ import React, { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { Trophy, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { achievements } from "@/lib/content";
+import {
+  EditorialRevealText,
+  ScrambleRevealText,
+  TypeRevealText,
+} from "@/components/MotionText";
 
 export function AchievementsSection() {
   const targetRef = useRef<HTMLDivElement>(null);
@@ -194,7 +199,7 @@ export function AchievementsSection() {
           <div className="min-w-0">
             {/* The single clean heading: "Achievement" (Eyebrow label removed) */}
             <h2 className="display-font text-[clamp(1.1rem,5.2vw,1.55rem)] sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[var(--ink)] leading-[0.95]">
-              Achievement
+              <TypeRevealText text="Achievement" speedMs={36} cursor />
             </h2>
           </div>
 
@@ -260,7 +265,7 @@ export function AchievementsSection() {
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2.5">
                       <span className="inline-flex items-center gap-1 sm:gap-1.5 font-mono text-[10px] sm:text-xs font-black uppercase tracking-wider bg-black/25 backdrop-blur-sm text-white px-2.5 py-0.5 rounded-full border border-white/20">
                         <Trophy size={11} className="text-yellow-300" />
-                        {item.tag}
+                        <ScrambleRevealText text={item.tag} duration={0.45} />
                       </span>
                       <span className="font-mono text-[10px] sm:text-xs font-black text-white/90 bg-white/15 px-2.5 py-0.5 rounded-full">
                         {item.badge}
@@ -270,23 +275,30 @@ export function AchievementsSection() {
                       </span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-[1.15] mt-1.5">
-                      {item.headline}
-                    </h3>
+                    <EditorialRevealText
+                      as="h3"
+                      text={item.headline}
+                      stagger={0.03}
+                      className="card-title-font text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-[1.15] mt-1.5"
+                    />
 
-                    <p className="mt-2.5 sm:mt-2 text-xs md:text-sm text-white/90 leading-relaxed font-normal">
-                      {item.description}
-                    </p>
+                    <EditorialRevealText
+                      as="p"
+                      text={item.description}
+                      delay={0.08}
+                      stagger={0.018}
+                      className="card-body-font mt-2.5 sm:mt-2 text-xs md:text-sm text-white/90 leading-relaxed font-normal"
+                    />
                   </div>
 
                   {/* Bottom: The Big Bold Metrics */}
                   <div className="relative z-10 pt-3.5 md:pt-3 border-t border-white/20 grid grid-cols-2 gap-3 sm:gap-4 mt-5 md:mt-0">
                     {item.metrics.map((metric, idx) => (
                       <div key={idx} className="flex flex-col">
-                        <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-none">
-                          {metric.value}
+                        <span className="card-title-font text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-none">
+                          <ScrambleRevealText text={metric.value} duration={0.42} />
                         </span>
-                        <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/85 mt-1 md:mt-0.5">
+                        <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/85 mt-1 md:mt-0.5">
                           {metric.label}
                         </span>
                       </div>

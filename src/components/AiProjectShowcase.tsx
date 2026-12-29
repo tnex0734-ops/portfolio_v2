@@ -16,6 +16,11 @@ import {
 import { aiProjects, type AiProject } from "@/lib/content";
 import { BrandIcon } from "@/components/BrandIcon";
 import { cn } from "@/lib/utils";
+import {
+  EditorialRevealText,
+  ScrambleRevealText,
+  TypeRevealText,
+} from "@/components/MotionText";
 
 /* ------------------------------------------------------------------ */
 /*  Dock Item — Smooth Magnification & Hover Label                    */
@@ -190,7 +195,7 @@ export function AiProjectShowcase() {
                 0{activeIndex + 1} / 0{aiProjects.length}
               </span>
               <span className="font-bold uppercase tracking-wider text-[var(--muted)]">
-                {activeProject.category}
+                <ScrambleRevealText key={`cat-${activeProject.id}`} text={activeProject.category} trigger={true} duration={0.42} />
               </span>
             </div>
 
@@ -224,23 +229,41 @@ export function AiProjectShowcase() {
               transition={{ duration: 0.25, ease: "easeOut" }}
             >
               <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                <h3 className="font-sans text-xl sm:text-2xl md:text-3xl font-black text-[var(--ink)] tracking-tight">
-                  {activeProject.title}
+                <h3 className="card-title-font text-xl sm:text-2xl md:text-3xl font-extrabold text-[var(--ink)]">
+                  <TypeRevealText
+                    key={`title-${activeProject.id}`}
+                    text={activeProject.title}
+                    trigger={true}
+                    speedMs={24}
+                    cursor
+                  />
                 </h3>
-                <span className="text-xs font-mono font-semibold text-[#e52424] tracking-wide flex items-center gap-1">
+                <span className="card-serif-italic text-sm sm:text-base font-normal text-[#e52424] tracking-wide flex items-center gap-1.5">
                   <motion.span
                     animate={{ rotate: 360 }}
                     transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-                    className="inline-block"
+                    className="inline-block not-italic text-xs"
                   >
                     ✦
                   </motion.span>
-                  {activeProject.tagline}
+                  <EditorialRevealText
+                    key={`tag-${activeProject.id}`}
+                    as="span"
+                    text={activeProject.tagline}
+                    trigger={true}
+                    stagger={0.025}
+                  />
                 </span>
               </div>
-              <p className="mt-2 text-xs sm:text-sm text-[var(--muted)] font-medium leading-relaxed">
-                {activeProject.description}
-              </p>
+              <EditorialRevealText
+                key={`desc-${activeProject.id}`}
+                as="p"
+                text={activeProject.description}
+                trigger={true}
+                delay={0.06}
+                stagger={0.016}
+                className="card-body-font mt-2 text-xs sm:text-sm text-[var(--muted)] font-medium leading-relaxed"
+              />
             </motion.div>
           </div>
 
