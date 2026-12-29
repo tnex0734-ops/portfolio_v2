@@ -17,6 +17,9 @@ import {
   ScrambleRevealText,
   TypeRevealText,
 } from "@/components/MotionText";
+import CardHandShowcase, {
+  type ShowcaseCardItem,
+} from "@/components/CardHandShowcase";
 
 interface UxUiIdCardsSectionProps {
   onOpenModal?: (project: UxUiProject) => void;
@@ -30,6 +33,12 @@ interface ProjectDossierMeta {
   ctaText: string;
   stamp: string;
 }
+
+const SHORT_FAN_TITLES: Record<string, string> = {
+  "01": "Nexus GG",
+  "02": "Palmist.io",
+  "03": "Equifiz",
+};
 
 const PROJECT_DETAILS: Record<string, ProjectDossierMeta> = {
   "01": {
@@ -99,9 +108,9 @@ interface PixelTileSpec {
 
 const PIXEL_PALETTE = [
   "#e52424",
-  "#220608",
+  "#141414",
   "#fff5f5",
-  "#e52424",
+  "#DC2626",
   "#a4133c",
   "#ffffff",
 ];
@@ -112,7 +121,6 @@ function createPixelGrid(cols: number, rows: number, seed: number): PixelTileSpe
   for (let i = 0; i < total; i += 1) {
     const r = Math.floor(i / cols);
     const c = i % cols;
-    // Deterministic hash for staggered diagonal-random scatter
     const hash = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453;
     const rand = hash - Math.floor(hash);
     const diagonalBias = (r + c) / (cols + rows);
@@ -129,10 +137,6 @@ function createPixelGrid(cols: number, rows: number, seed: number): PixelTileSpe
   return cells;
 }
 
-/**
- * Hardware-accelerated square pixel dissolve overlay inside a held card
- * when it vanishes out of the hand toward the foreground spotlight.
- */
 function PixelVanishLayer({
   seed,
   reducedMotion,
@@ -141,13 +145,12 @@ function PixelVanishLayer({
   reducedMotion: boolean;
 }) {
   const cells = useMemo(() => createPixelGrid(7, 10, seed), [seed]);
-
   if (reducedMotion) return null;
 
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 z-30 pointer-events-none grid grid-cols-7 grid-rows-10 rounded-[14px] overflow-hidden"
+      className="absolute inset-0 z-30 pointer-events-none grid grid-cols-7 grid-rows-10 rounded-[inherit] overflow-hidden"
     >
       {cells.map((cell) => (
         <motion.span
@@ -173,10 +176,6 @@ function PixelVanishLayer({
   );
 }
 
-/**
- * Reverse pixel-curtain materialization: dense square pixels sweep clear in a
- * deterministic scatter pattern to reveal the crisp foreground dossier card.
- */
 function PixelMaterializeCurtain({
   seed,
   reducedMotion,
@@ -185,7 +184,6 @@ function PixelMaterializeCurtain({
   reducedMotion: boolean;
 }) {
   const cells = useMemo(() => createPixelGrid(10, 12, seed + 17), [seed]);
-
   if (reducedMotion) return null;
 
   return (
@@ -215,178 +213,9 @@ function PixelMaterializeCurtain({
   );
 }
 
-interface FanLayoutSpec {
-  baseRotate: number;
-  offsetXPercent: number;
-  offsetYPercent: number;
-  zIndex: number;
-}
-
-// Carefully tuned to `hand_palm.png` (677x894) + `hand_thumb_front.png` grip geometry:
-// Left wing (01) tucks its lower-right grip pad behind the thumb web;
-// Center (02) sits highest above the thumb knuckle with bottom strip held;
-// Right wing (03) fans rightward over the 4 upright halftone fingers.
-const FAN_POSITIONS: FanLayoutSpec[] = [
-  { baseRotate: -22, offsetXPercent: -34, offsetYPercent: -6, zIndex: 1 },
-  { baseRotate: -1, offsetXPercent: 3, offsetYPercent: -18, zIndex: 2 },
-  { baseRotate: 20, offsetXPercent: 40, offsetYPercent: -3, zIndex: 3 },
-];
-
-const SHORT_FAN_TITLES: Record<string, string> = {
-  "01": "Nexus GG",
-  "02": "Palmist.io",
-  "03": "Equifiz",
-};
-
-interface HeldFanCardProps {
-  project: UxUiProject;
-  index: number;
-  spec: FanLayoutSpec;
-  status: "in-hand" | "vanishing" | "extracted";
-  isHovered: boolean;
-  reducedMotion: boolean;
-  onHoverChange: (index: number | null) => void;
-  onSelect: (index: number) => void;
-}
-
-function HeldFanCard({
-  project,
-  index,
-  spec,
-  status,
-  isHovered,
-  reducedMotion,
-  onHoverChange,
-  onSelect,
-}: HeldFanCardProps) {
-  const details = getProjectDetails(project, index);
-  const isExtracted = status === "extracted";
-  const isVanishing = status === "vanishing";
-
-  return (
-    <div
-      style={{
-        left: `${50 + spec.offsetXPercent}%`,
-        top: `${spec.offsetYPercent}%`,
-        zIndex: isHovered && status === "in-hand" ? 15 : spec.zIndex,
-      }}
-      className="
-        absolute -translate-x-1/2 -translate-y-[82%]
-        w-[40%] max-w-[154px] aspect-[5/7]
-        origin-bottom
-      "
-    >
-      {isExtracted ? (
-        /* Empty pixel silhouette left inside the hand once this card has popped upfront */
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.2 }}
-          style={{ transform: `rotate(${spec.baseRotate}deg)` }}
-          className="
-            w-full h-full rounded-[14px]
-            border-2 border-dashed border-[#e52424]/55
-            bg-[#fff5f5]/55 flex flex-col items-center justify-center p-2 text-center
-            pointer-events-none select-none
-          "
-        >
-          <span className="w-2.5 h-2.5 bg-[#e52424] mb-1.5" />
-          <span className="font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-[#e52424]">
-            {project.number} // UPFRONT
-          </span>
-          <span className="font-mono text-[7px] text-[#88424a] uppercase mt-0.5">
-            In Spotlight
-          </span>
-        </motion.div>
-      ) : (
-        <motion.button
-          type="button"
-          onClick={() => onSelect(index)}
-          onMouseEnter={() => onHoverChange(index)}
-          onMouseLeave={() => onHoverChange(null)}
-          onFocus={() => onHoverChange(index)}
-          onBlur={() => onHoverChange(null)}
-          aria-label={`Select ${project.title} — vanishes into foreground preview`}
-          initial={false}
-          animate={{
-            rotate: isHovered && !reducedMotion ? spec.baseRotate * 0.55 : spec.baseRotate,
-            y: isHovered && !reducedMotion ? -18 : 0,
-            scale: isHovered && !reducedMotion ? 1.06 : 1,
-            opacity: isVanishing ? (reducedMotion ? 0 : 0.15) : 1,
-          }}
-          transition={
-            reducedMotion
-              ? { duration: 0.15 }
-              : {
-                  rotate: { type: "spring", stiffness: 310, damping: 24, mass: 0.85 },
-                  y: { type: "spring", stiffness: 310, damping: 24, mass: 0.85 },
-                  scale: { type: "spring", stiffness: 310, damping: 24, mass: 0.85 },
-                  opacity: { duration: 0.15, ease: "easeOut" },
-                }
-          }
-          className={cn(
-            "group relative w-full h-full rounded-[14px] border-2 border-[#220608] bg-white p-1.5 sm:p-2",
-            "flex flex-col justify-between text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e52424]",
-            "shadow-[4px_5px_0_#220608] transition-shadow duration-200",
-            isHovered && "shadow-[6px_8px_0_#e52424] border-[#e52424]"
-          )}
-        >
-          {/* Title & Number Plate placed cleanly at the TOP above thumb/finger grip zone */}
-          <div className="pb-1 border-b border-[#220608]/12">
-            <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1 font-mono text-[8px] sm:text-[9px] font-black text-[#e52424] tracking-wider">
-                <span className="w-1.5 h-1.5 bg-[#e52424]" />
-                <span>{project.number}</span>
-              </span>
-              <span className="font-mono text-[7px] sm:text-[8px] font-bold uppercase text-[#88424a] truncate">
-                {details.stamp}
-              </span>
-            </div>
-            <h4 className="card-title-font mt-0.5 text-[11px] sm:text-[14px] font-extrabold text-[#220608] leading-tight truncate">
-              {SHORT_FAN_TITLES[project.number] || project.title}
-            </h4>
-            <p className="font-mono text-[6.5px] sm:text-[7.5px] font-bold uppercase text-[#88424a] truncate">
-              {project.category}
-            </p>
-          </div>
-
-          {/* Crisp preview thumbnail */}
-          <div className="relative w-full flex-1 my-1 rounded-[8px] bg-[#0a0304] border border-[#220608]/20 overflow-hidden flex items-center justify-center p-1">
-            <img
-              src={project.coverImage}
-              alt={project.title}
-              loading="eager"
-              className="w-full h-full object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-105"
-            />
-          </div>
-
-          {/* Bottom grip bar sits neatly under thumb/knuckles so no title text is ever occluded */}
-          <div className="pt-0.5 flex items-center justify-between gap-1 opacity-85">
-            <div className="flex items-center gap-0.5">
-              <span className="w-3 h-1.5 bg-[#220608]/75 rounded-2xs" />
-              <span className="w-1.5 h-1.5 bg-[#e52424]" />
-              <span className="w-5 h-1 bg-[#220608]/30 rounded-2xs" />
-            </div>
-            <ArrowUpRight
-              size={11}
-              className="shrink-0 text-[#e52424] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </div>
-
-          {/* Pixel Vanish Burst when clicked */}
-          {isVanishing && (
-            <PixelVanishLayer seed={index + 1} reducedMotion={reducedMotion} />
-          )}
-        </motion.button>
-      )}
-    </div>
-  );
-}
-
 interface UpfrontSpotlightCardProps {
   project: UxUiProject;
   index: number;
-  total: number;
   projects: UxUiProject[];
   reducedMotion: boolean;
   onSelectIndex: (idx: number) => void;
@@ -418,16 +247,15 @@ function UpfrontSpotlightCard({
       }
       className="
         relative w-full max-w-[500px] mx-auto
-        rounded-[22px] border-2 border-[#220608] bg-white
-        shadow-[8px_8px_0_#220608] overflow-hidden
+        rounded-[22px] border-2 border-[#141414] bg-white
+        shadow-[8px_8px_0_#141414] overflow-hidden
         p-4 sm:p-6 flex flex-col gap-3.5
       "
     >
-      {/* Square Pixel Materialization Curtain over incoming card */}
       <PixelMaterializeCurtain seed={index + 3} reducedMotion={reducedMotion} />
 
       {/* Top Tactical Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#220608]/12">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#141414]/15">
         <div className="flex items-center gap-2">
           <span className="inline-block w-2.5 h-2.5 bg-[#e52424]" />
           <span className="font-mono text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#e52424]">
@@ -436,11 +264,10 @@ function UpfrontSpotlightCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Quick-switch 01 / 02 / 03 tabs */}
           <div
             role="tablist"
             aria-label="Switch active UI/UX project"
-            className="inline-flex items-center bg-[#fff5f5] border border-[#220608]/20 rounded-md p-0.5"
+            className="inline-flex items-center bg-[#fff5f5] border border-[#141414]/20 rounded-md p-0.5"
           >
             {projects.map((item, idx) => {
               const active = idx === index;
@@ -454,8 +281,8 @@ function UpfrontSpotlightCard({
                   className={cn(
                     "px-2 py-0.5 font-mono text-[10px] font-black rounded-sm transition-colors cursor-pointer",
                     active
-                      ? "bg-[#220608] text-white"
-                      : "text-[#220608]/70 hover:text-[#e52424]"
+                      ? "bg-[#141414] text-white"
+                      : "text-[#141414]/75 hover:text-[#e52424]"
                   )}
                 >
                   {item.number}
@@ -469,8 +296,8 @@ function UpfrontSpotlightCard({
             onClick={onBackToHand}
             className="
               inline-flex items-center gap-1 px-2.5 py-1 rounded-md
-              border border-[#220608]/25 bg-white hover:border-[#e52424] hover:text-[#e52424]
-              font-mono text-[10px] font-bold uppercase tracking-wider text-[#220608]
+              border border-[#141414]/30 bg-white hover:border-[#e52424] hover:text-[#e52424]
+              font-mono text-[10px] font-bold uppercase tracking-wider text-[#141414]
               transition-colors cursor-pointer
             "
             aria-label="Return card to hand"
@@ -481,13 +308,13 @@ function UpfrontSpotlightCard({
         </div>
       </div>
 
-      {/* Clickable Visual Preview Bezel — clicking preview directly opens the project */}
+      {/* Clickable Visual Preview Bezel */}
       <button
         type="button"
         onClick={() => onLaunch(project)}
         className="
           group relative w-full h-[180px] sm:h-[210px] rounded-xl overflow-hidden
-          bg-[#0a0304] border-2 border-[#220608]/20 hover:border-[#e52424]
+          bg-[#0a0304] border-2 border-[#141414]/25 hover:border-[#e52424]
           flex items-center justify-center p-3 transition-colors cursor-pointer
         "
         aria-label={`Open ${project.title}`}
@@ -500,8 +327,8 @@ function UpfrontSpotlightCard({
         <span
           className="
             absolute bottom-2.5 right-2.5 inline-flex items-center gap-1
-            px-2.5 py-1 rounded-md bg-white/95 border border-[#220608]/30
-            font-mono text-[9px] font-black uppercase tracking-wider text-[#220608]
+            px-2.5 py-1 rounded-md bg-white border border-[#141414]
+            font-mono text-[9px] font-black uppercase tracking-wider text-[#141414]
             group-hover:bg-[#e52424] group-hover:text-white group-hover:border-[#e52424]
             transition-colors
           "
@@ -523,7 +350,7 @@ function UpfrontSpotlightCard({
           </span>
         </div>
 
-        <h4 className="card-title-font text-2xl sm:text-[28px] font-extrabold text-[#220608] leading-tight">
+        <h4 className="card-title-font text-2xl sm:text-[28px] font-extrabold text-[#141414] leading-tight">
           {project.title}
         </h4>
 
@@ -542,7 +369,7 @@ function UpfrontSpotlightCard({
           {details.deliverables.map((item) => (
             <div
               key={item}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#fff5f5] border border-[#220608]/12 font-mono text-[10px] font-bold text-[#220608]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#fff5f5] border border-[#141414]/15 font-mono text-[10px] font-bold text-[#141414]"
             >
               <CheckCircle2 size={11} className="text-[#e52424] shrink-0" />
               <span>{item}</span>
@@ -560,7 +387,7 @@ function UpfrontSpotlightCard({
             flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl
             bg-[#e52424] hover:bg-[#c91818] active:translate-y-[1px]
             text-white font-mono text-xs font-black uppercase tracking-wider
-            shadow-[4px_4px_0_#220608] transition-all cursor-pointer
+            shadow-[4px_4px_0_#141414] border-2 border-[#141414] transition-all cursor-pointer
           "
         >
           <span>{details.ctaText}</span>
@@ -577,7 +404,6 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [vanishingIndex, setVanishingIndex] = useState<number | null>(null);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const vanishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = useCallback(() => {
@@ -610,11 +436,9 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
         return;
       }
 
-      // Beat 1: Selected card inside the hand vanishes in square pixels (0..220ms)
       setVanishingIndex(index);
       vanishTimerRef.current = setTimeout(() => {
         setVanishingIndex(null);
-        // Beat 2: Card disappears from hand slot and pixel-materializes upfront
         setActiveIndex(index);
       }, 220);
     },
@@ -640,21 +464,105 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
 
   const activeProject = activeIndex !== null ? projects[activeIndex] ?? null : null;
 
+  const showcaseCards: [ShowcaseCardItem, ShowcaseCardItem, ShowcaseCardItem] = [0, 1, 2].map(
+    (idx) => {
+      const project = projects[idx];
+      const details = getProjectDetails(project, idx);
+      const isVanishing = vanishingIndex === idx;
+      const isExtracted = activeIndex === idx;
+
+      return {
+        id: project.number,
+        ariaLabel: `${project.title} — ${project.category}. Press Enter or click to inspect upfront.`,
+        onClick: () => handleSelectCard(idx),
+        isExtracted,
+        extractedSlot: (
+          <div className="w-full h-full rounded-xl sm:rounded-2xl border-2 border-dashed border-[#e52424]/70 bg-[#fff5f5]/80 flex flex-col items-center justify-center p-2 text-center shadow-[3px_4px_0_rgba(20,20,20,0.2)]">
+            <span className="w-2.5 h-2.5 bg-[#e52424] mb-1" />
+            <span className="font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-[#e52424]">
+              {project.number} // DRAWN
+            </span>
+            <span className="font-mono text-[7px] text-[#88424a] uppercase mt-0.5">
+              In Spotlight
+            </span>
+          </div>
+        ),
+        content: (
+          <div
+            className={cn(
+              "relative w-full h-full rounded-xl sm:rounded-2xl border-2 border-[#141414] bg-white p-1.5 sm:p-2.5",
+              "flex flex-col justify-between text-left overflow-hidden",
+              "shadow-[4px_6px_0_rgba(20,20,20,0.85)] group-hover:shadow-[6px_9px_0_#e52424] group-hover:border-[#e52424]",
+              "transition-all duration-200",
+              isVanishing && "opacity-15"
+            )}
+          >
+            {/* Header sits in upper portion of card above bottom thumb clamp */}
+            <div className="pb-1 border-b border-[#141414]/15">
+              <div className="flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1 font-mono text-[8px] sm:text-[9px] font-black text-[#e52424] tracking-wider">
+                  <span className="w-1.5 h-1.5 bg-[#e52424]" />
+                  <span>{project.number}</span>
+                </span>
+                <span className="font-mono text-[6.5px] sm:text-[7.5px] font-bold uppercase text-[#88424a] truncate">
+                  {details.stamp}
+                </span>
+              </div>
+              <h4 className="card-title-font mt-0.5 text-[10px] sm:text-[13px] font-extrabold text-[#141414] leading-tight truncate">
+                {SHORT_FAN_TITLES[project.number] || project.title}
+              </h4>
+              <p className="font-mono text-[6px] sm:text-[7px] font-bold uppercase text-[#88424a] truncate">
+                {project.category}
+              </p>
+            </div>
+
+            {/* Project Art */}
+            <div className="relative w-full flex-1 my-1 sm:my-1.5 rounded-lg bg-[#0a0304] border border-[#141414]/20 overflow-hidden flex items-center justify-center p-1">
+              <img
+                src={project.coverImage}
+                alt={project.title}
+                loading="eager"
+                className="w-full h-full object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
+
+            {/* Bottom pinch zone: decorative tactile barcode where foreground thumb clamps */}
+            <div className="pt-0.5 flex items-center justify-between gap-1 opacity-85">
+              <div className="flex items-center gap-0.5">
+                <span className="w-2.5 h-1 bg-[#141414]/80 rounded-2xs" />
+                <span className="w-1.5 h-1 bg-[#e52424]" />
+                <span className="w-4 h-1 bg-[#141414]/35 rounded-2xs" />
+              </div>
+              <ArrowUpRight
+                size={11}
+                className="shrink-0 text-[#e52424] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </div>
+
+            {isVanishing && (
+              <PixelVanishLayer seed={idx + 1} reducedMotion={reducedMotion} />
+            )}
+          </div>
+        ),
+      };
+    }
+  ) as [ShowcaseCardItem, ShowcaseCardItem, ShowcaseCardItem];
+
   return (
-    <div className="relative w-full rounded-3xl border-2 border-[var(--ink)] bg-[#ffffff] shadow-[8px_8px_0_#220608] overflow-hidden select-none py-6 sm:py-9 px-4 sm:px-8">
-      {/* Subtle architectural dot-grid background texture matching portfolio blueprint system */}
+    <div className="relative w-full rounded-3xl border-2 border-[var(--ink)] bg-[#ffffff] shadow-[8px_8px_0_#141414] overflow-hidden select-none pt-6 sm:pt-9 pb-5 sm:pb-7 px-3 sm:px-8">
+      {/* Crisp architectural dot-grid background texture */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-45"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(34, 6, 8, 0.16) 1px, transparent 1px)",
+            "radial-gradient(rgba(20, 20, 20, 0.16) 1px, transparent 1px)",
           backgroundSize: "18px 18px",
         }}
       />
 
       {/* ── Section Header ── */}
-      <div className="relative z-10 text-center max-w-3xl mx-auto mb-5 sm:mb-7">
+      <div className="relative z-10 text-center max-w-3xl mx-auto mb-3 sm:mb-5">
         <h3 className="display-font text-3xl sm:text-5xl md:text-6xl font-black uppercase text-[var(--ink)] tracking-tight leading-[1.05]">
           <TypeRevealText text="UX / UI Projects" speedMs={30} cursor={false} />{" "}
           <motion.span
@@ -671,11 +579,10 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
           as="p"
           text="Comprehensive user research, interactive component prototypes, production design systems, and Figma files."
           stagger={0.025}
-          className="mt-3 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-xl mx-auto"
+          className="mt-2.5 text-xs sm:text-sm text-[var(--muted)] font-medium max-w-xl mx-auto"
         />
 
-        {/* Feature Pill Badges */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
           {[
             "UX Research",
             "Interactive Prototypes",
@@ -685,7 +592,7 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
           ].map((pill) => (
             <span
               key={pill}
-              className="inline-block px-3 py-1 rounded-full bg-white border border-[var(--ink)]/15 text-[10px] sm:text-[11px] font-mono font-bold text-[var(--ink)] shadow-2xs hover:border-[#e52424] hover:text-[#e52424] transition-colors"
+              className="inline-block px-3 py-1 rounded-full bg-white border border-[var(--ink)]/20 text-[10px] sm:text-[11px] font-mono font-bold text-[var(--ink)] hover:border-[#e52424] hover:text-[#e52424] transition-colors"
             >
               {pill}
             </span>
@@ -693,109 +600,53 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
         </div>
       </div>
 
-      {/* ── Interactive Stage: Halftone Hand + 3 Fanned Cards <-> Upfront Pixel Dossier ── */}
+      {/* ── Interactive Stage: 3-Layer Poker Hand Fan <-> Upfront Pixel Dossier ── */}
       <div
         className={cn(
-          "relative z-10 max-w-5xl mx-auto transition-all",
+          "relative z-10 max-w-5xl mx-auto",
           activeProject
-            ? "grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8 min-h-[420px] sm:min-h-[460px]"
-            : "flex flex-col items-center justify-end border-b-2 border-[#220608]/15"
+            ? "grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8 min-h-[420px] sm:min-h-[470px]"
+            : "flex flex-col items-center justify-end"
         )}
       >
-        {/* Left / Center Hand Holding 3 Fanned Cards
-            On mobile when upfront card is active, hide the hand cleanly so the foreground dossier fills the viewport;
-            On desktop (lg+), keep the hand visible beside it with the empty pixel slot so clicking any remaining card swaps seamlessly. */}
         <motion.div
           layout={!reducedMotion}
           transition={{ type: "spring", stiffness: 250, damping: 28 }}
           className={cn(
-            "relative flex flex-col items-center justify-end",
+            "relative flex flex-col items-center justify-end w-full",
             activeProject
-              ? "hidden lg:flex lg:col-span-5 lg:border-b-2 lg:border-[#220608]/15"
-              : "w-full"
+              ? "hidden lg:flex lg:col-span-6 lg:border-b-2 lg:border-[#141414]/15"
+              : "border-b-2 border-[#141414]/15"
           )}
         >
-          {/* Tactical Deck Telemetry Readout */}
-          <div className="mb-2 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#fff5f5] border border-[#220608]/15 font-mono text-[10px] font-black uppercase tracking-widest text-[#220608]">
+          {/* Telemetry Deck Badge */}
+          <div className="mb-1 sm:mb-2 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#fff5f5] border border-[#141414]/20 font-mono text-[10px] font-black uppercase tracking-widest text-[#141414]">
             <span className="w-2 h-2 bg-[#e52424]" />
             <span>
               {activeProject
-                ? `DECK // 02 HELD · ${activeProject.number} UPFRONT`
-                : "DECK // 03 CASE STUDIES IN HAND"}
+                ? `HAND // 02 HELD · ${activeProject.number} DRAWN`
+                : "PLAYING HAND // 03 CASE STUDIES READY"}
             </span>
           </div>
 
-          {/* Generous top room (`pt-20 xs:pt-24 sm:pt-28`) so fanned cards sit cleanly above palm grip without clipping, and entire section fits cleanly in 900px viewport */}
           <div
             className={cn(
-              "relative pt-20 xs:pt-24 sm:pt-28 pb-0 mx-auto transition-transform duration-300",
-              activeProject
-                ? "w-[240px] sm:w-[275px]"
-                : "w-[225px] xs:w-[248px] sm:w-[295px] md:w-[310px]"
+              "w-full mx-auto pt-4 sm:pt-6",
+              activeProject ? "max-w-[540px]" : "max-w-[660px]"
             )}
           >
-            {/* Hand Coordinate Box matching `hand_palm.png` exact aspect ratio (677 / 894) */}
-            <div className="relative w-full aspect-[677/894]">
-              {/* Layer 1: Halftone Hand Back / Open Palm & Fingers */}
-              <img
-                src="/assets/uxui/hand_palm.png"
-                alt="Illustrated ink and red halftone hand holding 3 UI/UX project cards"
-                loading="eager"
-                className="absolute inset-0 z-10 w-full h-full object-contain pointer-events-none select-none"
-              />
-
-              {/* Layer 2: 3 Interactive Fanned Cards Seated Inside Palm Grip (between palm/fingers and front thumb) */}
-              <div
-                className="
-                  absolute left-[43%] top-[33%] w-full h-0 z-20
-                  -translate-x-1/2
-                "
-              >
-                {projects.map((project, idx) => {
-                  const status: "in-hand" | "vanishing" | "extracted" =
-                    vanishingIndex === idx
-                      ? "vanishing"
-                      : activeIndex === idx
-                        ? "extracted"
-                        : "in-hand";
-
-                  return (
-                    <HeldFanCard
-                      key={project.number}
-                      project={project}
-                      index={idx}
-                      spec={FAN_POSITIONS[idx]}
-                      status={status}
-                      isHovered={hoveredIndex === idx}
-                      reducedMotion={reducedMotion}
-                      onHoverChange={setHoveredIndex}
-                      onSelect={handleSelectCard}
-                    />
-                  );
-                })}
-              </div>
-
-              {/* Layer 3: Foreground Thumb Pressing Front Lower Grip Corner */}
-              <img
-                src="/assets/uxui/hand_thumb_front.png"
-                alt=""
-                aria-hidden="true"
-                loading="eager"
-                className="absolute inset-0 z-30 w-full h-full object-contain pointer-events-none select-none"
-              />
-            </div>
+            <CardHandShowcase cards={showcaseCards} />
           </div>
         </motion.div>
 
         {/* Upfront Pixel-Materialized Case Study Dossier */}
         <AnimatePresence mode="wait">
           {activeProject && activeIndex !== null && (
-            <div className="lg:col-span-7 w-full flex items-center justify-center relative z-40">
+            <div className="lg:col-span-6 w-full flex items-center justify-center relative z-40">
               <UpfrontSpotlightCard
                 key={activeProject.number}
                 project={activeProject}
                 index={activeIndex}
-                total={projects.length}
                 projects={projects}
                 reducedMotion={reducedMotion}
                 onSelectIndex={handleSelectCard}
@@ -807,14 +658,14 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
         </AnimatePresence>
       </div>
 
-      {/* ── Bottom Interactive Instruction Cue ── */}
-      <div className="relative z-10 mt-5 sm:mt-6 text-center flex flex-col items-center gap-1.5">
+      {/* ── Bottom Interactive Cue ── */}
+      <div className="relative z-10 mt-5 text-center flex flex-col items-center">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fcf8f8] border border-neutral-300 text-neutral-600 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
           <Hand size={12} className="text-[#e52424] shrink-0" />
           {activeProject ? (
             <>
               <span className="hidden lg:inline">
-                Click another card in hand to swap · Click Preview or Launch to view project
+                Hover or draw another card from the hand · Click Launch to view case study
               </span>
               <span className="lg:hidden">
                 Use 01 / 02 / 03 above to switch · Tap Return for hand
@@ -822,7 +673,7 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
             </>
           ) : (
             <span>
-              Click any card in hand to bring it upfront · View case studies &amp; prototypes
+              Hover or Tab any card to draw · Click to pull upfront &amp; inspect
             </span>
           )}
         </div>
