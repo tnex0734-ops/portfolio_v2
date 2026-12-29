@@ -1,16 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
-  Sparkle,
-  RotateCw,
-  ExternalLink,
-  Layers,
-  FileText,
-  ShieldCheck,
   CheckCircle2,
+  Hand,
+  Layers,
+  RotateCcw,
+  Sparkle,
 } from "lucide-react";
 import { uxUiProjects, type UxUiProject } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -24,389 +22,648 @@ interface UxUiIdCardsSectionProps {
   onOpenModal?: (project: UxUiProject) => void;
 }
 
-interface SingleIdCardProps {
-  project: UxUiProject;
-  index: number;
-  onLaunch: (project: UxUiProject) => void;
+interface ProjectDossierMeta {
+  role: string;
+  description: string;
+  deliverables: string[];
+  badgeId: string;
+  ctaText: string;
+  stamp: string;
 }
 
-function SingleIdCard({ project, index, onLaunch }: SingleIdCardProps) {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+const PROJECT_DETAILS: Record<string, ProjectDossierMeta> = {
+  "01": {
+    role: "UX Research & Interactive Prototype",
+    description:
+      "Comprehensive gaming ecosystem designed from ground zero. Synthesized player personas and user journey maps on Miro, followed by an interactive design system and responsive prototype built in Stitch with Google.",
+    deliverables: [
+      "Miro Journey Maps",
+      "Stitch Prototype",
+      "Gaming UI System",
+      "Edge-Case Usability",
+    ],
+    badgeId: "ID-01 // NEXUS-GG",
+    ctaText: "Launch Dual Prototype",
+    stamp: "MIRO + STITCH",
+  },
+  "02": {
+    role: "Lead UI/UX Redesign",
+    description:
+      "Complete aesthetic and architectural overhaul eliminating repetitive AI slop. Re-engineered information hierarchy, crafted human-centric typography tokens, and documented transparent design decisions directly in Figma.",
+    deliverables: [
+      "Figma Master File",
+      "Anti-Slop Art Direction",
+      "Design Tokens",
+      "Responsive Flow",
+    ],
+    badgeId: "ID-02 // PALMIST-REDESIGN",
+    ctaText: "Open Figma Project",
+    stamp: "FIGMA SYSTEM",
+  },
+  "03": {
+    role: "Product Design Intern (Production)",
+    description:
+      "End-to-end fintech interface shipped into live production. Architected transaction monitoring workflows, high-density data tables, and an accessible component library under stringent fintech compliance.",
+    deliverables: [
+      "Shipped in Production",
+      "Transaction Dashboard",
+      "Figma Component System",
+      "Design Specs",
+    ],
+    badgeId: "ID-03 // EQUIFIZ-FINTECH",
+    ctaText: "Open Production Case",
+    stamp: "SHIPPED LIVE",
+  },
+};
 
-  // Natural idle rotation angle hanging on the lanyard wire (matching vid2)
-  // Card 1: -2.5°, Card 2: 0°, Card 3: +2.5°
-  const idleRotate = index === 0 ? -2.5 : index === 1 ? 0 : 2.5;
-
-  const handleLaunchClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onLaunch(project);
-  };
-
-  const toggleFlip = () => {
-    setIsFlipped((prev) => !prev);
-  };
-
-  // Detailed description text tailored for the ID dossier back face
-  const projectDetails: Record<
-    string,
-    {
-      role: string;
-      description: string;
-      deliverables: string[];
-      badgeId: string;
-      ctaText: string;
+function getProjectDetails(project: UxUiProject, index: number): ProjectDossierMeta {
+  return (
+    PROJECT_DETAILS[project.number] || {
+      role: "Product & UX/UI Designer",
+      description: project.subtitle,
+      deliverables: ["Figma Design", "Prototype", "Architecture", "Design Tokens"],
+      badgeId: `ID-0${index + 1} // CASE-STUDY`,
+      ctaText: "View Project",
+      stamp: "CASE STUDY",
     }
-  > = {
-    "01": {
-      role: "UX Research & Interactive Prototype",
-      description:
-        "Comprehensive gaming ecosystem designed from ground zero. Synthesized player personas and user journey maps on Miro, followed by an interactive design system and responsive prototype built in Stitch with Google.",
-      deliverables: [
-        "Miro Journey Maps",
-        "Stitch Prototype",
-        "Gaming UI System",
-        "Edge-Case Usability",
-      ],
-      badgeId: "ID-01 // NEXUS-GG",
-      ctaText: "Launch Dual Prototype ✦",
-    },
-    "02": {
-      role: "Lead UI/UX Redesign",
-      description:
-        "Complete aesthetic and architectural overhaul eliminating repetitive AI slop. Re-engineered information hierarchy, crafted human-centric typography tokens, and documented transparent design decisions directly in Figma.",
-      deliverables: [
-        "Figma Master File",
-        "Anti-Slop Art Direction",
-        "Design Tokens",
-        "Responsive Flow",
-      ],
-      badgeId: "ID-02 // PALMIST-REDESIGN",
-      ctaText: "Open Figma Project ↗",
-    },
-    "03": {
-      role: "Product Design Intern (Production)",
-      description:
-        "End-to-end fintech interface shipped into live production. Architected transaction monitoring workflows, high-density data tables, and an accessible component library under stringent fintech compliance.",
-      deliverables: [
-        "Shipped in Production",
-        "Transaction Dashboard",
-        "Figma Component System",
-        "Design Specs",
-      ],
-      badgeId: "ID-03 // EQUIFIZ-FINTECH",
-      ctaText: "Open Production Case ↗",
-    },
-  };
+  );
+}
 
-  const details = projectDetails[project.number] || {
-    role: "Product & UX/UI Designer",
-    description: project.subtitle,
-    deliverables: ["Figma Design", "Prototype", "Architecture"],
-    badgeId: `ID-0${index + 1} // CASE-STUDY`,
-    ctaText: "View Project ↗",
-  };
+interface PixelTileSpec {
+  id: number;
+  delay: number;
+  color: string;
+  driftX: number;
+  driftY: number;
+}
+
+const PIXEL_PALETTE = [
+  "#e52424",
+  "#220608",
+  "#fff5f5",
+  "#e52424",
+  "#a4133c",
+  "#ffffff",
+];
+
+function createPixelGrid(cols: number, rows: number, seed: number): PixelTileSpec[] {
+  const total = cols * rows;
+  const cells: PixelTileSpec[] = [];
+  for (let i = 0; i < total; i += 1) {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    // Deterministic hash for staggered diagonal-random scatter
+    const hash = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+    const rand = hash - Math.floor(hash);
+    const diagonalBias = (r + c) / (cols + rows);
+    const delay = (diagonalBias * 0.45 + rand * 0.55) * 0.28;
+    const colorIdx = Math.floor(rand * PIXEL_PALETTE.length) % PIXEL_PALETTE.length;
+    cells.push({
+      id: i,
+      delay,
+      color: PIXEL_PALETTE[colorIdx],
+      driftX: (rand - 0.5) * 12,
+      driftY: (diagonalBias - 0.5) * 14,
+    });
+  }
+  return cells;
+}
+
+/**
+ * Hardware-accelerated square pixel dissolve overlay inside a held card
+ * when it vanishes out of the hand toward the foreground spotlight.
+ */
+function PixelVanishLayer({
+  seed,
+  reducedMotion,
+}: {
+  seed: number;
+  reducedMotion: boolean;
+}) {
+  const cells = useMemo(() => createPixelGrid(7, 10, seed), [seed]);
+
+  if (reducedMotion) return null;
 
   return (
     <div
-      className="relative flex flex-col items-center w-[290px] xs:w-[310px] sm:w-[320px] lg:w-[330px] shrink-0"
-      style={{ perspective: "1400px" }}
-      onMouseEnter={() => {
-        setIsHovered(true);
-        setIsFlipped(true); // Hover triggers flip to back (as user requested)
-      }}
-      onMouseLeave={() => {
-        setIsHovered(false);
-        setIsFlipped(false); // Mouse leave returns to front face
-      }}
+      aria-hidden="true"
+      className="absolute inset-0 z-30 pointer-events-none grid grid-cols-7 grid-rows-10 rounded-[14px] overflow-hidden"
     >
-      {/* ── 1. Metallic Lanyard Clip Clasp (Hanging from top wire) ── */}
-      <div className="relative flex flex-col items-center z-30 -mb-3 pointer-events-none">
-        {/* Vertical Lanyard Cord Ribbon */}
-        <div className="w-[3px] h-8 sm:h-12 bg-gradient-to-b from-neutral-400 via-neutral-300 to-neutral-500 shadow-xs" />
+      {cells.map((cell) => (
+        <motion.span
+          key={cell.id}
+          initial={{ opacity: 0, scale: 0.7, x: 0, y: 0 }}
+          animate={{
+            opacity: [0, 1, 1, 0],
+            scale: [0.7, 1.06, 0.9, 0.2],
+            x: [0, 0, cell.driftX * 0.5, cell.driftX],
+            y: [0, 0, cell.driftY * 0.5, cell.driftY],
+          }}
+          transition={{
+            duration: 0.24,
+            delay: cell.delay * 0.65,
+            times: [0, 0.22, 0.65, 1],
+            ease: "easeOut",
+          }}
+          style={{ backgroundColor: cell.color }}
+          className="block w-full h-full"
+        />
+      ))}
+    </div>
+  );
+}
 
-        {/* Realistic Metallic Carabiner Clasp */}
-        <div className="relative -mt-1 flex flex-col items-center">
-          {/* Swivel Ring */}
-          <div className="w-3.5 h-3.5 rounded-full border-2 border-neutral-400 bg-neutral-200 shadow-inner" />
-          {/* Metal Spring Claw (snapped through the badge hole) */}
-          <div className="w-4 h-4 -mt-1.5 rounded-xs border-2 border-neutral-700 bg-gradient-to-b from-neutral-300 via-neutral-100 to-neutral-400 shadow-[0_2px_4px_rgba(0,0,0,0.25)] flex items-center justify-center">
-            <div className="w-1.5 h-2 bg-neutral-800 rounded-2xs" />
+/**
+ * Reverse pixel-curtain materialization: dense square pixels sweep clear in a
+ * deterministic scatter pattern to reveal the crisp foreground dossier card.
+ */
+function PixelMaterializeCurtain({
+  seed,
+  reducedMotion,
+}: {
+  seed: number;
+  reducedMotion: boolean;
+}) {
+  const cells = useMemo(() => createPixelGrid(10, 12, seed + 17), [seed]);
+
+  if (reducedMotion) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 z-40 pointer-events-none grid grid-cols-10 grid-rows-12 rounded-[22px] overflow-hidden"
+    >
+      {cells.map((cell) => (
+        <motion.span
+          key={cell.id}
+          initial={{ opacity: 1, scale: 1.04 }}
+          animate={{
+            opacity: [1, 1, 0],
+            scale: [1.04, 0.95, 0.25],
+          }}
+          transition={{
+            duration: 0.42,
+            delay: cell.delay,
+            times: [0, 0.42, 1],
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{ backgroundColor: cell.color }}
+          className="block w-full h-full"
+        />
+      ))}
+    </div>
+  );
+}
+
+interface FanLayoutSpec {
+  baseRotate: number;
+  offsetXPercent: number;
+  offsetYPercent: number;
+  zIndex: number;
+}
+
+// Carefully tuned to `hand_palm.png` (677x894) + `hand_thumb_front.png` grip geometry:
+// Left wing (01) tucks its lower-right grip pad behind the thumb web;
+// Center (02) sits highest above the thumb knuckle with bottom strip held;
+// Right wing (03) fans rightward over the 4 upright halftone fingers.
+const FAN_POSITIONS: FanLayoutSpec[] = [
+  { baseRotate: -22, offsetXPercent: -34, offsetYPercent: -6, zIndex: 1 },
+  { baseRotate: -1, offsetXPercent: 3, offsetYPercent: -18, zIndex: 2 },
+  { baseRotate: 20, offsetXPercent: 40, offsetYPercent: -3, zIndex: 3 },
+];
+
+const SHORT_FAN_TITLES: Record<string, string> = {
+  "01": "Nexus GG",
+  "02": "Palmist.io",
+  "03": "Equifiz",
+};
+
+interface HeldFanCardProps {
+  project: UxUiProject;
+  index: number;
+  spec: FanLayoutSpec;
+  status: "in-hand" | "vanishing" | "extracted";
+  isHovered: boolean;
+  reducedMotion: boolean;
+  onHoverChange: (index: number | null) => void;
+  onSelect: (index: number) => void;
+}
+
+function HeldFanCard({
+  project,
+  index,
+  spec,
+  status,
+  isHovered,
+  reducedMotion,
+  onHoverChange,
+  onSelect,
+}: HeldFanCardProps) {
+  const details = getProjectDetails(project, index);
+  const isExtracted = status === "extracted";
+  const isVanishing = status === "vanishing";
+
+  return (
+    <div
+      style={{
+        left: `${50 + spec.offsetXPercent}%`,
+        top: `${spec.offsetYPercent}%`,
+        zIndex: isHovered && status === "in-hand" ? 15 : spec.zIndex,
+      }}
+      className="
+        absolute -translate-x-1/2 -translate-y-[82%]
+        w-[40%] max-w-[154px] aspect-[5/7]
+        origin-bottom
+      "
+    >
+      {isExtracted ? (
+        /* Empty pixel silhouette left inside the hand once this card has popped upfront */
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          style={{ transform: `rotate(${spec.baseRotate}deg)` }}
+          className="
+            w-full h-full rounded-[14px]
+            border-2 border-dashed border-[#e52424]/55
+            bg-[#fff5f5]/55 flex flex-col items-center justify-center p-2 text-center
+            pointer-events-none select-none
+          "
+        >
+          <span className="w-2.5 h-2.5 bg-[#e52424] mb-1.5" />
+          <span className="font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-[#e52424]">
+            {project.number} // UPFRONT
+          </span>
+          <span className="font-mono text-[7px] text-[#88424a] uppercase mt-0.5">
+            In Spotlight
+          </span>
+        </motion.div>
+      ) : (
+        <motion.button
+          type="button"
+          onClick={() => onSelect(index)}
+          onMouseEnter={() => onHoverChange(index)}
+          onMouseLeave={() => onHoverChange(null)}
+          onFocus={() => onHoverChange(index)}
+          onBlur={() => onHoverChange(null)}
+          aria-label={`Select ${project.title} — vanishes into foreground preview`}
+          initial={false}
+          animate={{
+            rotate: isHovered && !reducedMotion ? spec.baseRotate * 0.55 : spec.baseRotate,
+            y: isHovered && !reducedMotion ? -18 : 0,
+            scale: isHovered && !reducedMotion ? 1.06 : 1,
+            opacity: isVanishing ? (reducedMotion ? 0 : 0.15) : 1,
+          }}
+          transition={
+            reducedMotion
+              ? { duration: 0.15 }
+              : {
+                  rotate: { type: "spring", stiffness: 310, damping: 24, mass: 0.85 },
+                  y: { type: "spring", stiffness: 310, damping: 24, mass: 0.85 },
+                  scale: { type: "spring", stiffness: 310, damping: 24, mass: 0.85 },
+                  opacity: { duration: 0.15, ease: "easeOut" },
+                }
+          }
+          className={cn(
+            "group relative w-full h-full rounded-[14px] border-2 border-[#220608] bg-white p-1.5 sm:p-2",
+            "flex flex-col justify-between text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e52424]",
+            "shadow-[4px_5px_0_#220608] transition-shadow duration-200",
+            isHovered && "shadow-[6px_8px_0_#e52424] border-[#e52424]"
+          )}
+        >
+          {/* Title & Number Plate placed cleanly at the TOP above thumb/finger grip zone */}
+          <div className="pb-1 border-b border-[#220608]/12">
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1 font-mono text-[8px] sm:text-[9px] font-black text-[#e52424] tracking-wider">
+                <span className="w-1.5 h-1.5 bg-[#e52424]" />
+                <span>{project.number}</span>
+              </span>
+              <span className="font-mono text-[7px] sm:text-[8px] font-bold uppercase text-[#88424a] truncate">
+                {details.stamp}
+              </span>
+            </div>
+            <h4 className="card-title-font mt-0.5 text-[11px] sm:text-[14px] font-extrabold text-[#220608] leading-tight truncate">
+              {SHORT_FAN_TITLES[project.number] || project.title}
+            </h4>
+            <p className="font-mono text-[6.5px] sm:text-[7.5px] font-bold uppercase text-[#88424a] truncate">
+              {project.category}
+            </p>
           </div>
+
+          {/* Crisp preview thumbnail */}
+          <div className="relative w-full flex-1 my-1 rounded-[8px] bg-[#0a0304] border border-[#220608]/20 overflow-hidden flex items-center justify-center p-1">
+            <img
+              src={project.coverImage}
+              alt={project.title}
+              loading="eager"
+              className="w-full h-full object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+
+          {/* Bottom grip bar sits neatly under thumb/knuckles so no title text is ever occluded */}
+          <div className="pt-0.5 flex items-center justify-between gap-1 opacity-85">
+            <div className="flex items-center gap-0.5">
+              <span className="w-3 h-1.5 bg-[#220608]/75 rounded-2xs" />
+              <span className="w-1.5 h-1.5 bg-[#e52424]" />
+              <span className="w-5 h-1 bg-[#220608]/30 rounded-2xs" />
+            </div>
+            <ArrowUpRight
+              size={11}
+              className="shrink-0 text-[#e52424] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </div>
+
+          {/* Pixel Vanish Burst when clicked */}
+          {isVanishing && (
+            <PixelVanishLayer seed={index + 1} reducedMotion={reducedMotion} />
+          )}
+        </motion.button>
+      )}
+    </div>
+  );
+}
+
+interface UpfrontSpotlightCardProps {
+  project: UxUiProject;
+  index: number;
+  total: number;
+  projects: UxUiProject[];
+  reducedMotion: boolean;
+  onSelectIndex: (idx: number) => void;
+  onBackToHand: () => void;
+  onLaunch: (project: UxUiProject) => void;
+}
+
+function UpfrontSpotlightCard({
+  project,
+  index,
+  projects,
+  reducedMotion,
+  onSelectIndex,
+  onBackToHand,
+  onLaunch,
+}: UpfrontSpotlightCardProps) {
+  const details = getProjectDetails(project, index);
+
+  return (
+    <motion.article
+      key={project.number}
+      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
+      transition={
+        reducedMotion
+          ? { duration: 0.16 }
+          : { type: "spring", stiffness: 280, damping: 25, mass: 0.9 }
+      }
+      className="
+        relative w-full max-w-[500px] mx-auto
+        rounded-[22px] border-2 border-[#220608] bg-white
+        shadow-[8px_8px_0_#220608] overflow-hidden
+        p-4 sm:p-6 flex flex-col gap-3.5
+      "
+    >
+      {/* Square Pixel Materialization Curtain over incoming card */}
+      <PixelMaterializeCurtain seed={index + 3} reducedMotion={reducedMotion} />
+
+      {/* Top Tactical Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#220608]/12">
+        <div className="flex items-center gap-2">
+          <span className="inline-block w-2.5 h-2.5 bg-[#e52424]" />
+          <span className="font-mono text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#e52424]">
+            {details.badgeId}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {/* Quick-switch 01 / 02 / 03 tabs */}
+          <div
+            role="tablist"
+            aria-label="Switch active UI/UX project"
+            className="inline-flex items-center bg-[#fff5f5] border border-[#220608]/20 rounded-md p-0.5"
+          >
+            {projects.map((item, idx) => {
+              const active = idx === index;
+              return (
+                <button
+                  key={item.number}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => !active && onSelectIndex(idx)}
+                  className={cn(
+                    "px-2 py-0.5 font-mono text-[10px] font-black rounded-sm transition-colors cursor-pointer",
+                    active
+                      ? "bg-[#220608] text-white"
+                      : "text-[#220608]/70 hover:text-[#e52424]"
+                  )}
+                >
+                  {item.number}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={onBackToHand}
+            className="
+              inline-flex items-center gap-1 px-2.5 py-1 rounded-md
+              border border-[#220608]/25 bg-white hover:border-[#e52424] hover:text-[#e52424]
+              font-mono text-[10px] font-bold uppercase tracking-wider text-[#220608]
+              transition-colors cursor-pointer
+            "
+            aria-label="Return card to hand"
+          >
+            <RotateCcw size={11} />
+            <span>Return</span>
+          </button>
         </div>
       </div>
 
-      {/* ── 2. The 3D Flipping ID Card Container with Natural Pendulum Sway ── */}
-      <motion.div
-        animate={{
-          rotateZ: isHovered
-            ? 0
-            : [idleRotate - 0.75, idleRotate + 0.75, idleRotate - 0.75],
-          y: isHovered ? -8 : [0, -3, 0],
-          scale: isHovered ? 1.02 : 1,
-        }}
-        transition={{
-          rotateZ: isHovered
-            ? { type: "spring", stiffness: 240, damping: 22 }
-            : { duration: 4.8 + index * 0.6, repeat: Infinity, ease: "easeInOut" },
-          y: isHovered
-            ? { type: "spring", stiffness: 240, damping: 22 }
-            : { duration: 3.6 + index * 0.5, repeat: Infinity, ease: "easeInOut" },
-        }}
-        className="relative w-full h-[480px] sm:h-[510px] cursor-pointer origin-top"
-        onClick={toggleFlip}
+      {/* Clickable Visual Preview Bezel — clicking preview directly opens the project */}
+      <button
+        type="button"
+        onClick={() => onLaunch(project)}
+        className="
+          group relative w-full h-[180px] sm:h-[210px] rounded-xl overflow-hidden
+          bg-[#0a0304] border-2 border-[#220608]/20 hover:border-[#e52424]
+          flex items-center justify-center p-3 transition-colors cursor-pointer
+        "
+        aria-label={`Open ${project.title}`}
       >
-        {/* 3D Flipping Flipper */}
-        <motion.div
-          animate={{
-            rotateY: isFlipped ? 180 : 0,
-          }}
-          transition={{
-            duration: 0.65,
-            ease: [0.34, 1.4, 0.64, 1], // Emil Kowalski crisp spring flip
-          }}
-          style={{
-            transformStyle: "preserve-3d",
-            width: "100%",
-            height: "100%",
-          }}
-          className="relative rounded-[26px] shadow-[6px_8px_0_#220608] hover:shadow-[8px_10px_0_#e52424] transition-shadow duration-300"
+        <img
+          src={project.coverImage}
+          alt={project.title}
+          className="w-full h-full object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+        <span
+          className="
+            absolute bottom-2.5 right-2.5 inline-flex items-center gap-1
+            px-2.5 py-1 rounded-md bg-white/95 border border-[#220608]/30
+            font-mono text-[9px] font-black uppercase tracking-wider text-[#220608]
+            group-hover:bg-[#e52424] group-hover:text-white group-hover:border-[#e52424]
+            transition-colors
+          "
         >
-          {/* ════════════════════════════════════════════════════════════════ */}
-          {/* ── FRONT FACE: Authentic Physical ID Card ──                     */}
-          {/* ════════════════════════════════════════════════════════════════ */}
-          <div
-            style={{
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-            }}
-            className="absolute inset-0 rounded-[26px] border-2 border-[var(--ink)] bg-white p-3 sm:p-3.5 flex flex-col justify-between overflow-hidden select-none"
-          >
-            {/* Top Lanyard Slot Cutout */}
-            <div className="relative flex items-center justify-between pb-2 border-b border-neutral-200">
-              <span className="font-mono text-[9px] font-black uppercase tracking-wider text-[#e52424]">
-                <ScrambleRevealText text={`PASS // 0${index + 1}`} duration={0.45} />
-              </span>
+          <span>Preview &amp; View</span>
+          <ArrowUpRight size={11} />
+        </span>
+      </button>
 
-              {/* Physical Oval Badge Slot */}
-              <div className="w-10 h-2.5 rounded-full bg-neutral-900 border border-neutral-300 shadow-inner" />
+      {/* Typography Dossier Details */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[10px] font-black uppercase tracking-widest text-[#e52424] flex items-center gap-1.5">
+            <Sparkle size={11} className="fill-[#e52424] text-[#e52424]" />
+            <ScrambleRevealText text={project.category} duration={0.4} />
+          </span>
+          <span className="card-serif-italic text-sm sm:text-base text-[#88424a]">
+            {details.role}
+          </span>
+        </div>
 
-              <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-neutral-500">
-                TAUSHIK &apos;26
-              </span>
-            </div>
+        <h4 className="card-title-font text-2xl sm:text-[28px] font-extrabold text-[#220608] leading-tight">
+          {project.title}
+        </h4>
 
-            {/* High-Resolution Project Visual Showcase Bezel */}
-            <div className="relative w-full h-[220px] sm:h-[240px] rounded-xl overflow-hidden bg-[#0a0304] border border-neutral-200 shadow-xs flex items-center justify-center p-2 group-hover:border-[#e52424] transition-colors">
-              <img
-                src={project.coverImage}
-                alt={project.title}
-                className="w-full h-full object-contain pointer-events-none select-none transition-transform duration-500 group-hover:scale-105"
-              />
+        <p className="card-body-font text-xs sm:text-sm text-[#4a1c21] leading-relaxed">
+          {details.description}
+        </p>
+      </div>
 
-              {/* Subtle Holographic / Security Pass Watermark Badge */}
-              <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-xs border border-neutral-300 text-[8px] font-mono font-black uppercase text-neutral-800 tracking-wider shadow-2xs flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#e52424] animate-pulse" />
-                <span>CASE STUDY</span>
-              </div>
-            </div>
-
-            {/* Lower Information & Title Plate */}
-            <div className="pt-2 px-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-black uppercase text-[#e52424] tracking-widest">
-                  {project.category}
-                </span>
-                <span className="font-mono text-[9px] text-neutral-400 font-bold">
-                  {details.badgeId}
-                </span>
-              </div>
-
-              <h4 className="card-title-font text-xl sm:text-2xl font-extrabold text-[var(--ink)] leading-tight mt-0.5">
-                {project.title}
-              </h4>
-
-              <p className="card-body-font mt-1 text-[11px] sm:text-xs text-[var(--muted)] font-medium leading-relaxed line-clamp-2">
-                {project.subtitle}
-              </p>
-            </div>
-
-            {/* Bottom ID Bar: Flip Indicator + Launch Pill */}
-            <div className="pt-2.5 border-t border-neutral-200 flex items-center justify-between">
-              {/* Flip Cue */}
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-black text-neutral-500 uppercase tracking-wider">
-                <RotateCw size={11} className="text-[#e52424] animate-spin-slow" />
-                <span>Hover to flip ✦</span>
-              </div>
-
-              {/* Direct Launch Button */}
-              <button
-                type="button"
-                onClick={handleLaunchClick}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#e52424] hover:bg-[#c91818] text-white font-mono text-[10px] font-black uppercase tracking-wider shadow-xs transition-colors"
-                aria-label={`Open ${project.title}`}
-              >
-                <span>Launch</span>
-                <ArrowUpRight size={11} />
-              </button>
-            </div>
-          </div>
-
-          {/* ════════════════════════════════════════════════════════════════ */}
-          {/* ── BACK FACE: Dossier, Specifications & Direct Launch ──         */}
-          {/* (White + Signature Red Contrast, NOT All Black)                  */}
-          {/* ════════════════════════════════════════════════════════════════ */}
-          <div
-            style={{
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-              transform: "rotateY(180deg)",
-            }}
-            className="absolute inset-0 rounded-[26px] border-2 border-[var(--ink)] bg-gradient-to-b from-[#ffffff] via-[#fffbfb] to-[#fff3f3] p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden select-none"
-          >
-            {/* Subtle Security Dot Grid Watermark */}
+      {/* Deliverables Strip */}
+      <div>
+        <div className="flex items-center gap-1.5 font-mono text-[9px] font-black uppercase tracking-widest text-[#88424a] mb-1.5">
+          <Layers size={11} className="text-[#e52424]" />
+          <span>Key Artifacts &amp; Deliverables</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {details.deliverables.map((item) => (
             <div
-              className="pointer-events-none absolute inset-0 opacity-[0.06]"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle, #e52424 1px, transparent 1px)",
-                backgroundSize: "14px 14px",
-              }}
-              aria-hidden="true"
-            />
-
-            {/* Top Lanyard Slot & Dossier Header */}
-            <div className="relative z-10 flex items-center justify-between pb-2 border-b border-[var(--ink)]/15">
-              <span className="font-mono text-[9px] font-black uppercase tracking-wider text-[#e52424] flex items-center gap-1">
-                <ShieldCheck size={11} />
-                <span>DOSSIER // 0{index + 1}</span>
-              </span>
-
-              {/* Physical Oval Badge Slot */}
-              <div className="w-10 h-2.5 rounded-full bg-neutral-900 border border-neutral-300 shadow-inner" />
-
-              <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-neutral-500">
-                VERIFIED SPEC
-              </span>
+              key={item}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#fff5f5] border border-[#220608]/12 font-mono text-[10px] font-bold text-[#220608]"
+            >
+              <CheckCircle2 size={11} className="text-[#e52424] shrink-0" />
+              <span>{item}</span>
             </div>
+          ))}
+        </div>
+      </div>
 
-            {/* Core Project Dossier Content */}
-            <div className="relative z-10 py-1 flex-1 flex flex-col justify-around">
-              <div>
-                <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#e52424]/10 text-[#e52424] card-serif-italic text-sm sm:text-base font-normal tracking-wide border border-[#e52424]/20">
-                  {details.role}
-                </span>
-
-                <h4 className="card-title-font text-xl sm:text-2xl font-extrabold text-[var(--ink)] leading-tight mt-1">
-                  {project.title}
-                </h4>
-              </div>
-
-              {/* Detailed Description */}
-              <p className="card-body-font text-[11px] sm:text-xs text-[var(--ink)]/85 font-medium leading-relaxed my-1">
-                {details.description}
-              </p>
-
-              {/* Key Deliverables & Chips */}
-              <div>
-                <p className="font-mono text-[9px] font-black uppercase text-neutral-500 tracking-wider mb-1.5">
-                  // SCOPE &amp; ARTIFACTS
-                </p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {details.deliverables.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-[var(--ink)]/10 text-[10px] font-mono font-bold text-[var(--ink)] shadow-2xs"
-                    >
-                      <CheckCircle2 size={10} className="text-[#e52424] shrink-0" />
-                      <span className="truncate">{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Security Barcode Graphic + Primary Launch Button */}
-            <div className="relative z-10 pt-2.5 border-t border-[var(--ink)]/15 flex flex-col gap-2">
-              {/* Decorative ID Barcode Graphic */}
-              <div className="flex items-center justify-between text-[9px] font-mono text-neutral-400">
-                {/* SVG Barcode Accent */}
-                <svg
-                  className="h-4 w-32 text-neutral-800"
-                  viewBox="0 0 120 16"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <rect x="0" y="0" width="2" height="16" />
-                  <rect x="4" y="0" width="1" height="16" />
-                  <rect x="7" y="0" width="3" height="16" />
-                  <rect x="12" y="0" width="1" height="16" />
-                  <rect x="15" y="0" width="2" height="16" />
-                  <rect x="19" y="0" width="4" height="16" />
-                  <rect x="25" y="0" width="1" height="16" />
-                  <rect x="28" y="0" width="2" height="16" />
-                  <rect x="32" y="0" width="1" height="16" />
-                  <rect x="35" y="0" width="3" height="16" />
-                  <rect x="40" y="0" width="2" height="16" />
-                  <rect x="44" y="0" width="4" height="16" />
-                  <rect x="50" y="0" width="1" height="16" />
-                  <rect x="53" y="0" width="2" height="16" />
-                  <rect x="57" y="0" width="3" height="16" />
-                  <rect x="62" y="0" width="1" height="16" />
-                  <rect x="65" y="0" width="2" height="16" />
-                  <rect x="69" y="0" width="1" height="16" />
-                  <rect x="72" y="0" width="4" height="16" />
-                  <rect x="78" y="0" width="2" height="16" />
-                  <rect x="82" y="0" width="1" height="16" />
-                  <rect x="85" y="0" width="3" height="16" />
-                  <rect x="90" y="0" width="1" height="16" />
-                  <rect x="93" y="0" width="2" height="16" />
-                  <rect x="97" y="0" width="4" height="16" />
-                  <rect x="103" y="0" width="1" height="16" />
-                  <rect x="106" y="0" width="2" height="16" />
-                  <rect x="110" y="0" width="3" height="16" />
-                  <rect x="115" y="0" width="1" height="16" />
-                  <rect x="118" y="0" width="2" height="16" />
-                </svg>
-                <span className="font-bold tracking-widest">{details.badgeId}</span>
-              </div>
-
-              {/* The Bold Launch Button */}
-              <button
-                type="button"
-                onClick={handleLaunchClick}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#e52424] hover:bg-[#c91818] active:translate-x-0.5 active:translate-y-0.5 text-white font-mono text-xs font-black uppercase tracking-wider shadow-[3px_3px_0_#220608] transition-all cursor-pointer"
-                aria-label={details.ctaText}
-              >
-                <span>{details.ctaText}</span>
-                <ArrowUpRight size={14} />
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </div>
+      {/* Primary Action Button */}
+      <div className="pt-1 flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => onLaunch(project)}
+          className="
+            flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl
+            bg-[#e52424] hover:bg-[#c91818] active:translate-y-[1px]
+            text-white font-mono text-xs font-black uppercase tracking-wider
+            shadow-[4px_4px_0_#220608] transition-all cursor-pointer
+          "
+        >
+          <span>{details.ctaText}</span>
+          <ArrowUpRight size={15} />
+        </button>
+      </div>
+    </motion.article>
   );
 }
 
 export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
   const projects = uxUiProjects.slice(0, 3);
+  const reducedMotion = Boolean(useReducedMotion());
 
-  const handleLaunch = (project: UxUiProject) => {
-    if (project.hasModal) {
-      onOpenModal?.(project);
-    } else if (project.link) {
-      window.open(project.link, "_blank", "noopener,noreferrer");
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [vanishingIndex, setVanishingIndex] = useState<number | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const vanishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (vanishTimerRef.current) {
+      clearTimeout(vanishTimerRef.current);
+      vanishTimerRef.current = null;
     }
-  };
+  }, []);
+
+  useEffect(() => clearTimer, [clearTimer]);
+
+  const handleLaunch = useCallback(
+    (project: UxUiProject) => {
+      if (project.hasModal) {
+        onOpenModal?.(project);
+      } else if (project.link) {
+        window.open(project.link, "_blank", "noopener,noreferrer");
+      }
+    },
+    [onOpenModal]
+  );
+
+  const handleSelectCard = useCallback(
+    (index: number) => {
+      if (vanishingIndex !== null || index === activeIndex) return;
+      clearTimer();
+
+      if (reducedMotion) {
+        setActiveIndex(index);
+        return;
+      }
+
+      // Beat 1: Selected card inside the hand vanishes in square pixels (0..220ms)
+      setVanishingIndex(index);
+      vanishTimerRef.current = setTimeout(() => {
+        setVanishingIndex(null);
+        // Beat 2: Card disappears from hand slot and pixel-materializes upfront
+        setActiveIndex(index);
+      }, 220);
+    },
+    [activeIndex, clearTimer, reducedMotion, vanishingIndex]
+  );
+
+  const handleBackToHand = useCallback(() => {
+    clearTimer();
+    setVanishingIndex(null);
+    setActiveIndex(null);
+  }, [clearTimer]);
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleBackToHand();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex, handleBackToHand]);
+
+  const activeProject = activeIndex !== null ? projects[activeIndex] ?? null : null;
 
   return (
-    <div className="relative w-full rounded-3xl border-2 border-[var(--ink)] bg-[#ffffff] shadow-[8px_8px_0_#220608] overflow-hidden select-none py-10 sm:py-16 px-4 sm:px-8">
+    <div className="relative w-full rounded-3xl border-2 border-[var(--ink)] bg-[#ffffff] shadow-[8px_8px_0_#220608] overflow-hidden select-none py-6 sm:py-9 px-4 sm:px-8">
+      {/* Subtle architectural dot-grid background texture matching portfolio blueprint system */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none opacity-45"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(34, 6, 8, 0.16) 1px, transparent 1px)",
+          backgroundSize: "18px 18px",
+        }}
+      />
+
       {/* ── Section Header ── */}
-      <div className="relative z-10 text-center max-w-3xl mx-auto mb-8 sm:mb-12">
+      <div className="relative z-10 text-center max-w-3xl mx-auto mb-5 sm:mb-7">
         <h3 className="display-font text-3xl sm:text-5xl md:text-6xl font-black uppercase text-[var(--ink)] tracking-tight leading-[1.05]">
           <TypeRevealText text="UX / UI Projects" speedMs={30} cursor={false} />{" "}
-          <motion.span animate={{ rotate: 360 }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }} className="inline-block text-[#e52424] origin-center">✦</motion.span>{" "}
+          <motion.span
+            animate={reducedMotion ? undefined : { rotate: 360 }}
+            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+            className="inline-block text-[#e52424] origin-center"
+          >
+            ✦
+          </motion.span>{" "}
           <TypeRevealText text="Built to Ship" delay={0.35} speedMs={30} cursor />
         </h3>
 
@@ -436,43 +693,138 @@ export function UxUiIdCardsSection({ onOpenModal }: UxUiIdCardsSectionProps) {
         </div>
       </div>
 
-      {/* ── Lanyard Hanging Wire Architecture (Reference: vid2) ── */}
-      <div className="relative z-10 max-w-5xl mx-auto mt-4 sm:mt-6">
-        {/* Horizontal Hanging Wire SVG (Slight catenary curve across cards) */}
-        <div className="relative w-full h-6 pointer-events-none overflow-visible">
-          <svg
-            className="w-full h-8 text-neutral-400"
-            viewBox="0 0 1000 30"
-            preserveAspectRatio="none"
-            fill="none"
-          >
-            <path
-              d="M 0,6 Q 500,24 1000,6"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
+      {/* ── Interactive Stage: Halftone Hand + 3 Fanned Cards <-> Upfront Pixel Dossier ── */}
+      <div
+        className={cn(
+          "relative z-10 max-w-5xl mx-auto transition-all",
+          activeProject
+            ? "grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8 min-h-[420px] sm:min-h-[460px]"
+            : "flex flex-col items-center justify-end border-b-2 border-[#220608]/15"
+        )}
+      >
+        {/* Left / Center Hand Holding 3 Fanned Cards
+            On mobile when upfront card is active, hide the hand cleanly so the foreground dossier fills the viewport;
+            On desktop (lg+), keep the hand visible beside it with the empty pixel slot so clicking any remaining card swaps seamlessly. */}
+        <motion.div
+          layout={!reducedMotion}
+          transition={{ type: "spring", stiffness: 250, damping: 28 }}
+          className={cn(
+            "relative flex flex-col items-center justify-end",
+            activeProject
+              ? "hidden lg:flex lg:col-span-5 lg:border-b-2 lg:border-[#220608]/15"
+              : "w-full"
+          )}
+        >
+          {/* Tactical Deck Telemetry Readout */}
+          <div className="mb-2 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#fff5f5] border border-[#220608]/15 font-mono text-[10px] font-black uppercase tracking-widest text-[#220608]">
+            <span className="w-2 h-2 bg-[#e52424]" />
+            <span>
+              {activeProject
+                ? `DECK // 02 HELD · ${activeProject.number} UPFRONT`
+                : "DECK // 03 CASE STUDIES IN HAND"}
+            </span>
+          </div>
 
-        {/* ── The 3 Hanging ID Cards Grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-6 lg:gap-10 items-start justify-items-center -mt-3">
-          {projects.map((project, idx) => (
-            <SingleIdCard
-              key={project.number}
-              project={project}
-              index={idx}
-              onLaunch={handleLaunch}
-            />
-          ))}
-        </div>
+          {/* Generous top room (`pt-20 xs:pt-24 sm:pt-28`) so fanned cards sit cleanly above palm grip without clipping, and entire section fits cleanly in 900px viewport */}
+          <div
+            className={cn(
+              "relative pt-20 xs:pt-24 sm:pt-28 pb-0 mx-auto transition-transform duration-300",
+              activeProject
+                ? "w-[240px] sm:w-[275px]"
+                : "w-[225px] xs:w-[248px] sm:w-[295px] md:w-[310px]"
+            )}
+          >
+            {/* Hand Coordinate Box matching `hand_palm.png` exact aspect ratio (677 / 894) */}
+            <div className="relative w-full aspect-[677/894]">
+              {/* Layer 1: Halftone Hand Back / Open Palm & Fingers */}
+              <img
+                src="/assets/uxui/hand_palm.png"
+                alt="Illustrated ink and red halftone hand holding 3 UI/UX project cards"
+                loading="eager"
+                className="absolute inset-0 z-10 w-full h-full object-contain pointer-events-none select-none"
+              />
+
+              {/* Layer 2: 3 Interactive Fanned Cards Seated Inside Palm Grip (between palm/fingers and front thumb) */}
+              <div
+                className="
+                  absolute left-[43%] top-[33%] w-full h-0 z-20
+                  -translate-x-1/2
+                "
+              >
+                {projects.map((project, idx) => {
+                  const status: "in-hand" | "vanishing" | "extracted" =
+                    vanishingIndex === idx
+                      ? "vanishing"
+                      : activeIndex === idx
+                        ? "extracted"
+                        : "in-hand";
+
+                  return (
+                    <HeldFanCard
+                      key={project.number}
+                      project={project}
+                      index={idx}
+                      spec={FAN_POSITIONS[idx]}
+                      status={status}
+                      isHovered={hoveredIndex === idx}
+                      reducedMotion={reducedMotion}
+                      onHoverChange={setHoveredIndex}
+                      onSelect={handleSelectCard}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Layer 3: Foreground Thumb Pressing Front Lower Grip Corner */}
+              <img
+                src="/assets/uxui/hand_thumb_front.png"
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                className="absolute inset-0 z-30 w-full h-full object-contain pointer-events-none select-none"
+              />
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Upfront Pixel-Materialized Case Study Dossier */}
+        <AnimatePresence mode="wait">
+          {activeProject && activeIndex !== null && (
+            <div className="lg:col-span-7 w-full flex items-center justify-center relative z-40">
+              <UpfrontSpotlightCard
+                key={activeProject.number}
+                project={activeProject}
+                index={activeIndex}
+                total={projects.length}
+                projects={projects}
+                reducedMotion={reducedMotion}
+                onSelectIndex={handleSelectCard}
+                onBackToHand={handleBackToHand}
+                onLaunch={handleLaunch}
+              />
+            </div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* ── Bottom Interactive Instruction Cue ── */}
-      <div className="mt-12 text-center flex flex-col items-center gap-1.5">
-        <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#fcf8f8] border border-neutral-300 text-neutral-600 font-mono text-[11px] font-bold uppercase tracking-wider">
-          <RotateCw size={12} className="text-[#e52424]" />
-          <span>Hover / Tap any ID card to flip over &bull; Click Launch to inspect project</span>
+      <div className="relative z-10 mt-5 sm:mt-6 text-center flex flex-col items-center gap-1.5">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fcf8f8] border border-neutral-300 text-neutral-600 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
+          <Hand size={12} className="text-[#e52424] shrink-0" />
+          {activeProject ? (
+            <>
+              <span className="hidden lg:inline">
+                Click another card in hand to swap · Click Preview or Launch to view project
+              </span>
+              <span className="lg:hidden">
+                Use 01 / 02 / 03 above to switch · Tap Return for hand
+              </span>
+            </>
+          ) : (
+            <span>
+              Click any card in hand to bring it upfront · View case studies &amp; prototypes
+            </span>
+          )}
         </div>
       </div>
     </div>
