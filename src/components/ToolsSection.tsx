@@ -195,7 +195,7 @@ export function ToolsSection() {
     <section
       id="tools"
       ref={containerRef}
-      className="relative w-full min-h-[100dvh] lg:h-[100dvh] flex flex-col justify-center items-center py-4 sm:py-6 bg-[#fdfdfd] overflow-hidden select-none border-b border-[var(--line)] scroll-mt-16"
+      className="relative w-full min-h-[100dvh] lg:h-[100dvh] flex flex-col justify-center items-center py-4 sm:py-6 bg-[#fdfdfd] overflow-hidden select-none scroll-mt-16"
     >
       {/* Background Architectural Dot Grid Pattern */}
       <div

@@ -81,7 +81,7 @@ export function AchievementsSection() {
     <section
       id="achievements"
       ref={targetRef}
-      className="relative h-[360vh] bg-white text-[var(--ink)] scroll-mt-0 select-none border-b border-[var(--line)]"
+      className="relative h-[360vh] bg-white text-[var(--ink)] scroll-mt-0 select-none"
     >
       {/* ── STICKY VIEWPORT CONTAINER (IN A SINGLE VIEWPORT EVERYTHING IS VISIBLE) ── */}
       <div className="sticky top-0 h-screen w-full flex flex-col justify-center overflow-hidden px-4 sm:px-8 lg:px-12 py-3 sm:py-6 relative">

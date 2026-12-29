@@ -74,7 +74,7 @@ export function ExperienceBooksSection({ defaultActiveIndex = null }: { defaultA
     <section
       id="experience"
       ref={containerRef}
-      className="relative py-14 sm:py-20 lg:py-24 bg-[var(--paper)] select-none border-b border-[var(--line)] overflow-hidden scroll-mt-16"
+      className="relative py-14 sm:py-20 lg:py-24 bg-[var(--paper)] select-none overflow-hidden scroll-mt-16"
     >
       {/* ── BOLD CORNER EDGE JUNCTIONS & GEOMETRICAL SHAPES ── */}
       <div className="pointer-events-none absolute top-8 left-6 sm:left-10 z-0 opacity-40 hidden sm:block" aria-hidden="true">
