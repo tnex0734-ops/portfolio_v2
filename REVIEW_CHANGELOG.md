@@ -1,11 +1,11 @@
-# Reviewer Change Log
+﻿# Reviewer Change Log
 
 Target: https://portfolio-v2-seven-rho-51.vercel.app/
 Repository: tnex0734-ops/portfolio_v2
 Branch: portfolio-review-fixes
 
 ## Implemented
-- Replaced the PrepBlitz Lovable preview URL in `src/lib/content.ts` with the verified published public URL (`https://prepblitz.lovable.app`, confirmed matching project ID `c1e34932-22ce-4676-86af-7f1ab15467b7`).
+- Replaced the PrepBlitz Lovable preview URL in `src/lib/content.ts` with the verified published public URL (`https://prepblitz.vercel.app`, confirmed matching project ID `c1e34932-22ce-4676-86af-7f1ab15467b7`).
 - Replaced the custom CSS/terminal laptop graphic in the Tools section with a genuine Midnight MacBook Air hardware frame (`/macbook_air_midnight.png`) housing a minimal dark-mode screen (`taushik.space`, avatar, role, and interactive tool dock) in `src/components/ToolsSection.tsx`.
 - Replaced monochrome/triangle glyphs in the Tools orbit and mobile grid with full-color authentic brand SVG logos from `public/icons/` (`figma.svg`, `gpt.svg`, `lovable-mark.svg`, `miro.svg`, `nextjs.svg`, `claude.svg`, `canva.svg`, `antigravity.svg`) rendered via `colorful` mode in `src/components/BrandIcon.tsx`.
 - Replaced the animation-focused Tools description with `"I use these tools to research ideas, map user journeys, prototype interfaces, and bring digital products from concept to launch."`
@@ -21,6 +21,6 @@ Branch: portfolio-review-fixes
 
 ## QA
 - Verified `npm run check` and `npm run build` locally.
-- Verified PrepBlitz Launch App destination (`https://prepblitz.lovable.app`) renders public PrepBlitz app cleanly (`HTTP 200`).
+- Verified PrepBlitz Launch App destination (`https://prepblitz.vercel.app`) renders public PrepBlitz app cleanly (`HTTP 200`).
 - Verified all 8 full-color brand icons and updated workflow copy in `#tools` at `1440px` desktop and `390px` mobile.
 - Verified `Experience` and `Achievement` headings fit cleanly at `390px` and `320px` widths with zero clipping or horizontal overflow.
