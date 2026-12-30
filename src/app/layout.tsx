@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
@@ -30,6 +31,11 @@ export default function RootLayout({
       <body>
         <SmoothScroll />
         {children}
+        <Script
+          src="https://bestportfolio.in/badge.js"
+          data-portfolio="taushik"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
